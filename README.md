@@ -38,6 +38,7 @@ modules:
         federation_list_url: "https://localhost:8080", # Full url where to fetch the federation list from, required
         federation_list_client_cert: "path/to/client.pem", # path to a pem encoded client certificate for mtls, required if federation list url is https and federation_list_require_mtls is true
         federation_list_require_mtls: true or false, # Whether to require mTLS for HTTPS federation list URLs. Defaults to true for backwards compatibility
+        federation_list_token_path: "/var/run/secrets/tokens/gematik-manager", # path to a file whose contents are sent as `Authorization: Bearer <token>` with every federation list fetch, re-read on each fetch. Optional
         gematik_ca_baseurl: "https://download-ref.tsl.ti-dienste.de/", # the baseurl to the ca to use for the federation list, required
         tim-type: "epa" or "pro", # Patient/Insurance or Professional mode, defaults to "pro" mode. Optional currently, but will be required in a later release
         tim_version: "1.1" or "1.2", # The TIM specification version to enforce. Defaults to "1.1"

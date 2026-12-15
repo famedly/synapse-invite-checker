@@ -1,7 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Famedly GmbH
 #
 # SPDX-License-Identifier: AGPL-3.0-only
+import tempfile
+import types
 import unittest
+from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -10,9 +14,13 @@ from synapse.server import HomeServer
 from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
 
+from synapse_invite_checker import InviteChecker
 from synapse_invite_checker.types import FederationDomain, FederationList
-from tests.base import FederatingModuleApiTestCase
+from tests.base import FederatingModuleApiTestCase, rawjwt
 from tests.test_utils import DOMAIN_IN_LIST
+
+# Taken at import, before FederatingModuleApiTestCase.setUpClass() mocks it out
+_real_raw_federation_list_fetch = InviteChecker._raw_federation_list_fetch
 
 
 class FederationDomainSchemaTest(FederatingModuleApiTestCase):
@@ -294,3 +302,86 @@ class FederationListValidationTestCase(unittest.TestCase):
             }
         """
         FederationList.model_validate_json(json_str)
+
+
+def _mock_federation_list_http(test: FederatingModuleApiTestCase) -> AsyncMock:
+    """
+    Run the real `_raw_federation_list_fetch()` against a mocked http client and
+    return the mocked `get_raw()`
+    """
+    get_raw = AsyncMock(return_value=rawjwt.encode())
+    for patcher in (
+        patch.object(
+            test.inv_checker,
+            "_raw_federation_list_fetch",
+            types.MethodType(_real_raw_federation_list_fetch, test.inv_checker),
+        ),
+        patch.object(test.inv_checker.federation_list_client, "get_raw", get_raw),
+    ):
+        patcher.start()
+        test.addCleanup(patcher.stop)
+    # The list was already fetched (from the class-wide mock) during startup
+    test.inv_checker._fetch_federation_list.cache_clear()
+    return get_raw
+
+
+class FederationListTokenTest(FederatingModuleApiTestCase):
+    """`federation_list_token_path`: send the token file as a bearer token"""
+
+    def default_config(self) -> dict[str, Any]:
+        conf = super().default_config()
+        token_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(token_dir.cleanup)
+        self.token_path = Path(token_dir.name) / "token"
+        self.token_path.write_text("first-token\n")
+        conf["modules"][0]["config"]["federation_list_token_path"] = str(
+            self.token_path
+        )
+        return conf
+
+    async def test_token_is_sent(self) -> None:
+        get_raw = _mock_federation_list_http(self)
+
+        fed_list = await self.inv_checker._fetch_federation_list()
+
+        assert fed_list.allowed(DOMAIN_IN_LIST)
+        get_raw.assert_called_once_with(
+            self.inv_checker.config.federation_list_url,
+            headers={b"Authorization": [b"Bearer first-token"]},
+        )
+
+    async def test_token_is_reread_for_each_fetch(self) -> None:
+        """The kubelet rotates the token file, so it must never be cached"""
+        get_raw = _mock_federation_list_http(self)
+        await self.inv_checker._fetch_federation_list()
+
+        self.token_path.write_text("second-token")
+        self.inv_checker._fetch_federation_list.cache_clear()
+        await self.inv_checker._fetch_federation_list()
+
+        assert get_raw.call_count == 2
+        assert get_raw.call_args.kwargs["headers"] == {
+            b"Authorization": [b"Bearer second-token"]
+        }
+
+    async def test_unreadable_token_fails_the_fetch(self) -> None:
+        get_raw = _mock_federation_list_http(self)
+        self.token_path.unlink()
+
+        with pytest.raises(OSError, match="No such file"):
+            await self.inv_checker._fetch_federation_list()
+        get_raw.assert_not_called()
+
+        # Nothing broken was cached: the next fetch works once the file is back
+        self.token_path.write_text("first-token")
+        assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
+
+
+class FederationListNoTokenTest(FederatingModuleApiTestCase):
+    async def test_no_authorization_header_without_token_path(self) -> None:
+        get_raw = _mock_federation_list_http(self)
+
+        await self.inv_checker._fetch_federation_list()
+
+        get_raw.assert_called_once()
+        assert get_raw.call_args.kwargs.get("headers") is None

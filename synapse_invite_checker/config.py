@@ -34,6 +34,7 @@ class InviteCheckerConfig:
     federation_list_url: str = ""
     federation_list_client_cert: str = ""
     federation_list_require_mtls: bool = True
+    federation_list_token_path: str = ""
     gematik_ca_baseurl: str = ""
     tim_type: TimType = TimType.PRO
     tim_version: TimVersion = TimVersion.V1_1
