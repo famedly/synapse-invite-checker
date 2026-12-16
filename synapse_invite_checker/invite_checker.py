@@ -809,16 +809,17 @@ class InviteChecker:
         if not event.is_state():
             # Only judge m.reaction when it is not a state event
             if self.config.limit_reactions and event.type == EventTypes.Reaction:
-                key: str = event.content["m.relates_to"]["key"]
+                relates_to = event.content.get("m.relates_to")
+                key = relates_to.get("key") if isinstance(relates_to, Mapping) else None
 
-                # Using `is_emoji()` will not check for emoji variations(such as skin
-                # tone or gender identifiers), but `purely_emoji()` does. So, first
-                # check that it is an emoji(which will exclude normal numbers and
-                # letters) and then check that there is only a single emoji(while
-                # accommodating the aforementioned emoji variations). `emoji_list()`
-                # does seem to handle the variations correctly(based on some limited
-                # testing)
-                if not emoji.purely_emoji(key) or len(emoji.emoji_list(key)) > 1:
+                # `is_emoji()` does not know emoji variations(such as skin tone or gender
+                # identifiers), but `purely_emoji()` does. It also accepts an empty
+                # string and several emoji, hence the count.
+                if (
+                    not isinstance(key, str)
+                    or not emoji.purely_emoji(key)
+                    or len(emoji.emoji_list(key)) != 1
+                ):
                     # Normally with this API, it is expected to return a bool to
                     # indicate a failure to comply, however this raises a 403 error with
                     # the FORBIDDEN code, and gematik wants it to be a 400 with BAD_JSON.

@@ -5,7 +5,7 @@ import logging
 from http import HTTPStatus
 from typing import Any
 
-from parameterized import parameterized_class
+from parameterized import parameterized, parameterized_class
 from synapse.api.constants import EventTypes, RelationTypes
 from synapse.server import HomeServer
 from synapse.util.clock import Clock
@@ -152,26 +152,31 @@ class ReactionLimitationTestCase(FederatingModuleApiTestCase):
             expect_code=HTTPStatus.OK,
         )
 
-    def test_empty_reaction(self) -> None:
+    @parameterized.expand([("empty", ""), ("missing", None), ("number", 1)])
+    def test_reaction_without_an_emoji(self, _: str, key: str | int | None) -> None:
         room_id = self.create_local_room(self.user_a, is_public=False)
         assert room_id is not None
         message_1_body = self.helper.send(
             room_id, "message 1", tok=self.map_user_id_to_token[self.user_a]
         )
-        self.helper.send_event(
-            room_id,
-            EventTypes.Reaction,
-            {
-                "m.relates_to": {
-                    "event_id": message_1_body.get("event_id"),
-                    "key": "",
-                    "rel_type": RelationTypes.ANNOTATION,
-                }
-            },
-            tok=self.map_user_id_to_token[self.user_a],
-            # Need clarification on if this should pass or not
-            expect_code=HTTPStatus.OK,
+        relates_to: dict[str, Any] = {
+            "event_id": message_1_body["event_id"],
+            "rel_type": RelationTypes.ANNOTATION,
+        }
+        if key is not None:
+            relates_to["key"] = key
+
+        channel = self.make_request(
+            "PUT",
+            f"/rooms/{room_id}/send/{EventTypes.Reaction}/txn",
+            {"m.relates_to": relates_to},
+            access_token=self.map_user_id_to_token[self.user_a],
         )
+        if self.limit_reactions_enabled:
+            assert channel.code == HTTPStatus.BAD_REQUEST, channel.result
+            assert channel.json_body["errcode"] == "M_BAD_JSON"
+        else:
+            assert channel.code < HTTPStatus.INTERNAL_SERVER_ERROR, channel.result
 
     def test_multiple_cluster_reaction(self) -> None:
         room_id = self.create_local_room(self.user_a, is_public=False)
