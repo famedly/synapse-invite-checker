@@ -46,7 +46,11 @@ class PermissionConfig(BaseModel):
         # top level!!
         # mode="json" which effectively keeps the camel casing for us(as that is a
         # gematik requirement) and makes sure the keys remain as strings.
-        return self.model_dump(mode="json", exclude_unset=True)
+        # The one attribute gematik requires is there even if it was never set.
+        return {
+            **self.model_dump(mode="json", include={"defaultSetting"}),
+            **self.model_dump(mode="json", exclude_unset=True),
+        }
 
     def is_allow_all(self):
         return self.defaultSetting != PermissionDefaultSetting.BLOCK_ALL.value

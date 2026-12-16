@@ -789,6 +789,19 @@ class FederationListFailureScenarioTestCase(FederatingModuleApiTestCase):
         assert existing_data is not None, "Data should have been populated"
 
 
+class UnconfiguredDefaultPermissionsTestCase(FederatingModuleApiTestCase):
+    """Without `default_permissions` in the configuration, users still get a default"""
+
+    def test_login_writes_the_default_setting(self) -> None:
+        user = self.register_user("a", "password")
+        self.login("a", "password")
+
+        config_type = self.inv_checker.permissions_handler.permission_event_type()
+        assert self.get_success(
+            self.module_api.account_data_manager.get_global(user, config_type.value)
+        ) == {"defaultSetting": "allow all"}
+
+
 class PermissionsAccountDataValidationEdgeTestCases(FederatingModuleApiTestCase):
     """
     Test various potential issues that may occur from permissions being against schema
