@@ -10,13 +10,11 @@ test code must say `type=test`: without it Duvet counts the test as the
 implementation. gate_test.py checks the gate itself.
 
 It also writes the table of products with their counts into README.md; with
-`--ci` it fails instead when they are stale. In Duvet's HTML report it removes
-the requirements Duvet counts twice, so page and README show the same counts.
+`--ci` it fails instead when they are stale.
 
 Like generate.py it works on the repository it is run in, see README.md.
 """
 
-import json
 import pathlib
 import re
 import sys
@@ -70,30 +68,6 @@ def snapshot_problems(snapshot, registered):
     if found == 0 or found != registered:
         problems.append(f"the snapshot has {found} requirement(s), generated/ registers {registered}")
     return problems
-
-
-def without_duplicates(report):
-    """Duvet's report data without the requirements it extracted itself (German
-    text that names an English MUST or SHOULD): generate.py registers those too."""
-    own = {i for i, a in enumerate(report["annotations"]) if a["source"].startswith(".duvet/")}
-    for spec in report["specifications"].values():
-        for part in (spec, *spec["sections"]):
-            part["requirements"] = [i for i in part.get("requirements", []) if i not in own]
-    return report
-
-
-def clean_page(registered):
-    """Rewrites the data in report.html; returns what is wrong with it."""
-    path = ROOT / ".duvet" / "reports" / "report.html"
-    start, end = '<script type="application/json" id=result>', "</script>"
-    before, rest = path.read_text(encoding="utf-8").split(start, 1)
-    data, after = rest.split(end, 1)
-    report = without_duplicates(json.loads(data))
-    # No "</" in the data, or it could end the script element.
-    data = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
-    path.write_text(before + start + data + end + after, encoding="utf-8")
-    shown = sum(len(spec["requirements"]) for spec in report["specifications"].values())
-    return [] if shown == registered else [f"report.html shows {shown} requirement(s), generated/ registers {registered}"]
 
 
 def summary(snapshot, sheets, sources, page):
@@ -166,7 +140,7 @@ def main():
     sections = {(path.parent.name, path.stem) for path in (HERE / "generated").rglob("*.toml")}
     snapshot = bound_only((ROOT / ".duvet" / "snapshot.txt").read_text(encoding="utf-8"), sections)
     registered = len(sections)
-    problems = snapshot_problems(snapshot, registered) + clean_page(registered)
+    problems = snapshot_problems(snapshot, registered)
 
     config = tomllib.loads((ROOT / ".duvet" / "config.toml").read_text(encoding="utf-8"))
     for source in config["source"]:

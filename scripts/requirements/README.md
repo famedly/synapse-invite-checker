@@ -62,17 +62,17 @@ rewrites `#=`.
 
 ## Files
 
-| File                                     | Is                                                                                                                                                                                                    |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/requirements/*.md`                 | gematik's wording, one section per requirement. Generated, never edited by hand.                                                                                                                      |
-| `docs/requirements/product-types/*.toml` | What each sheet binds. Generated.                                                                                                                                                                     |
-| `convert.py`                             | Makes such a file from the HTML page of a specification or a sheet.                                                                                                                                   |
-| `generate.py`                            | Registers every bound requirement with Duvet (`generated/`), because Duvet only recognises English MUST/SHOULD/MAY, with the exceptions and todos of `scope.toml`.                                    |
-| `scope.toml`                             | The exceptions and todos, grouped by reason.                                                                                                                                                          |
-| `gate.py`                                | Fails unless every requirement is in one of the three states, and writes the table of products into the top README (`--ci`: fails when it is stale). Removes from the report what Duvet counts twice. |
-| `convert_test.py`                        | Checks that `convert.py` reads gematik's pages.                                                                                                                                                       |
-| `gate_test.py`                           | Checks that `gate.py` fails where it must.                                                                                                                                                            |
-| `.duvet/snapshot.txt`                    | The state of every requirement. `duvet report --ci` fails when it is stale: run `duvet report` and commit it.                                                                                         |
+| File                                     | Is                                                                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/requirements/*.md`                 | gematik's wording, one section per requirement. Generated, never edited by hand.                                                                                               |
+| `docs/requirements/product-types/*.toml` | What each sheet binds. Generated.                                                                                                                                              |
+| `convert.py`                             | Makes such a file from the HTML page of a specification or a sheet.                                                                                                            |
+| `generate.py`                            | Registers every bound requirement with Duvet (`generated/`, not in Git), because Duvet only recognises English MUST/SHOULD/MAY, with the exceptions and todos of `scope.toml`. |
+| `scope.toml`                             | The exceptions and todos, grouped by reason.                                                                                                                                   |
+| `gate.py`                                | Fails unless every requirement is in one of the three states, and writes the table of products into the top README (`--ci`: fails when it is stale).                           |
+| `convert_test.py`                        | Checks that `convert.py` reads gematik's pages.                                                                                                                                |
+| `gate_test.py`                           | Checks that `gate.py` fails where it must.                                                                                                                                     |
+| `.duvet/snapshot.txt`                    | The state of every requirement. `duvet report --ci` fails when it is stale: run `duvet report` and commit it.                                                                  |
 
 ## The same scripts in other repositories
 
@@ -104,6 +104,9 @@ change it here, then raise the commit in both `run.sh`.
 
 ## Limits
 
+- Duvet's report lists A_25333 and A_25423 a second time, as unmet: their
+  German text names an English MUST or SHOULD, which Duvet takes for a
+  requirement of its own. The gate and the README do not count those.
 - Only the first paragraph of a requirement is traced. Lists and tables
   that follow it are in the markdown for reading, not for citing.
 - Most exceptions were assigned by whom the sentence addresses (client,

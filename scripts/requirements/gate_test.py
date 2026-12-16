@@ -6,7 +6,7 @@
 
 import pathlib
 
-from gate import bound_only, snapshot_problems, summary, untagged_test_citations, without_duplicates
+from gate import bound_only, snapshot_problems, summary, untagged_test_citations
 
 HEAD = "SPECIFICATION: [s](docs/requirements/s.md)\n  SECTION: [A_1](#a-1)\n"
 CITED = HEAD + "    TEXT[!MUST,implementation,test]: Der Dienst MUSS.\n"
@@ -30,12 +30,6 @@ COUNTED = summary(CITED + "".join(
 ROWS = [[cell.strip() for cell in line.split("|")[1:-1]] for line in COUNTED.split("\n") if line.startswith("| ")]
 assert ROWS[-1][:3] == ["**TI-M Pro 1.0.2**", "[Fachdienst PTV 1.0.2-1](u), [Provider ATV 1.1.7](u)", "[s](v)"]
 assert "1_implemented-1_open-yellow" in ROWS[-1][3] and ROWS[-1][3].endswith("(https://page)")
-REPORT = {
-    "annotations": [{"source": ".duvet/requirements/a.toml"}, {"source": "scripts/requirements/generated/a.toml"}],
-    "specifications": {"s": {"requirements": [0, 1], "sections": [{"requirements": [0, 1]}, {}]}},
-}
-CLEAN = without_duplicates(REPORT)["specifications"]["s"]
-assert CLEAN == {"requirements": [1], "sections": [{"requirements": [1]}, {"requirements": []}]}
 
 CITATION = ["//= docs/requirements/x.md#a-1", "//# Satz."]
 TAGGED = ["//= docs/requirements/x.md#a-1", "//= type=test", "//# Satz."]
