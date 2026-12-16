@@ -829,13 +829,16 @@ class InviteChecker:
                         errors.Codes.BAD_JSON,
                     )
 
-            # Server admins are exempt
+            # Server admins are exempt, and so is moderation: messages of others
             if event.type == EventTypes.Redaction and event.redacts is not None:
                 redacted_event = await self.api._store.get_event(
                     event.redacts, allow_none=False
                 )
                 age_ms = event.origin_server_ts - redacted_event.origin_server_ts
-                if age_ms > self.config.redaction_max_age_ms:
+                if (
+                    redacted_event.sender == event.sender
+                    and age_ms > self.config.redaction_max_age_ms
+                ):
                     is_admin = await self.api.is_user_admin(event.sender)
                     if not is_admin:
                         ms = self.config.redaction_max_age_ms

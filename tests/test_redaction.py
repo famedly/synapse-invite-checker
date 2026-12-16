@@ -123,3 +123,18 @@ class RedactionTimeLimitTestCase(FederatingModuleApiTestCase):
             self.map_user_id_to_token[self.admin_user],
             expect_code=HTTPStatus.OK,
         )
+
+    def test_redaction_of_others_after_24h_allowed(self) -> None:
+        """The limit is for one's own messages, moderation is not bound to it"""
+        user_b = self.register_user("b", "password")
+        self.login("b", "password")
+        tokens = self.map_user_id_to_token
+        room_id = self.create_local_room(self.user_a, is_public=False)
+        assert room_id is not None
+        self.helper.invite(room_id, self.user_a, user_b, tok=tokens[self.user_a])
+        self.helper.join(room_id, user_b, tok=tokens[user_b])
+        event_id = self.helper.send(room_id, "message", tok=tokens[user_b])["event_id"]
+
+        self.reactor.advance(TWENTY_FOUR_HOURS_IN_SECONDS + 1)
+
+        self._redact_event(room_id, event_id, tokens[self.user_a])
