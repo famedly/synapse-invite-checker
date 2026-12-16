@@ -4,7 +4,7 @@
 import base64
 import functools
 import logging
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import quote, urlparse
@@ -862,7 +862,6 @@ class InviteChecker:
         # kept as "light weight" as possible
 
         # Forbid certain join rules for EPA
-        # PRO, only forbid "public" if "m.federate" is True in the creation event
         if event.type == EventTypes.JoinRules:
             join_rule = event.content["join_rule"]
             if self.config.tim_type == TimType.EPA and join_rule in {
@@ -876,38 +875,51 @@ class InviteChecker:
                     f"Join rule '{join_rule}' is not allowed in TI-M ePA",
                     "M_INVALID_ROOM_STATE",
                 )
-            # PRO: only being "public" on PRO if "m.federate" is set to True in the creation event
+            # PRO: a room is public from its creation on, and then does not federate, or
+            # never. While a room is being created, it has no join rule yet.
             elif (
                 self.config.tim_type == TimType.PRO
                 and join_rule == JoinRules.PUBLIC
-                and is_room_federate_capable(context)
-                and self.config.override_public_room_federation
+                and (
+                    (EventTypes.JoinRules, "") in context
+                    or (
+                        self.config.override_public_room_federation
+                        and is_room_federate_capable(context)
+                    )
+                )
             ):
                 raise SynapseError(
                     400,
-                    "Room cannot be federated",
+                    "A room can only be public from its creation on, and without federation",
                     "M_INVALID_ROOM_STATE",
                 )
 
-        # Forbid "m.room.history_visibility" of "world_readable" when the room is capable of federation,
-        # configured via `prohibit_world_readable_rooms`, or always for EPA servers.
-        elif (
-            event.type == EventTypes.RoomHistoryVisibility
-            and event.content["history_visibility"] == HistoryVisibility.WORLD_READABLE
-            and (
-                self.config.prohibit_world_readable_rooms
-                or is_room_federate_capable(context)
-                or self.config.tim_type == TimType.EPA
-            )
-        ):
-            raise SynapseError(
-                400,
-                "History visibility 'world_readable' is not allowed",
-                "M_INVALID_ROOM_STATE",
+        elif event.type == EventTypes.RoomHistoryVisibility:
+            self.refuse_world_readable(
+                event.content["history_visibility"], is_room_federate_capable(context)
             )
 
         logger.debug("Allowing event '%s' from '%s'", event.type, event.sender)
         return True, None
+
+    def refuse_world_readable(
+        self, history_visibility: str | None, can_federate: bool
+    ) -> None:
+        """
+        Raise a SynapseError if this room must not have the history visibility
+        `world_readable`
+        """
+        if history_visibility == HistoryVisibility.WORLD_READABLE and (
+            can_federate
+            or self.config.prohibit_world_readable_rooms
+            or self.config.tim_type == TimType.EPA
+        ):
+            raise SynapseError(
+                400,
+                "History visibility 'world_readable' is not allowed in a room allowed to federate, or "
+                "world-readable rooms are forbidden on this server",
+                "M_INVALID_ROOM_STATE",
+            )
 
     async def on_create_room(
         self,
@@ -940,8 +952,7 @@ class InviteChecker:
 
         # This will be needed in a couple places
         creation_content = request_content.get("creation_content", {})
-        # m.federate defaults to True if unspecified
-        can_federate = creation_content.get("m.federate", True)
+        can_federate = may_federate(creation_content)
 
         if self.config.tim_type == TimType.PRO and can_federate and is_public:
             if self.config.override_public_room_federation:
@@ -984,23 +995,11 @@ class InviteChecker:
             request_content["initial_state"] = initial_state
 
         else:
-            # A provided history visibility event must not be set to world_readable if the ability to federate is
-            # enabled. This guard has a comparable twin in `check_event_allowed()`, but this one forbids creation of a
-            # dangling room. The other is for the instance of an attempt of changing this setting after the room is
-            # already created.
-            if history_visibility_event.get("content", {}).get(
-                "history_visibility"
-            ) == HistoryVisibility.WORLD_READABLE and (
-                can_federate
-                or self.config.prohibit_world_readable_rooms
-                or self.config.tim_type == TimType.EPA
-            ):
-                raise SynapseError(
-                    400,
-                    "History visibility 'world_readable' is not allowed in a room allowed to federate, or "
-                    "world-readable rooms are forbidden on this server",
-                    "M_INVALID_ROOM_STATE",
-                )
+            # `check_event_allowed()` would refuse it too, but leave a dangling room behind
+            self.refuse_world_readable(
+                history_visibility_event.get("content", {}).get("history_visibility"),
+                can_federate,
+            )
 
         # A_28596: The TI-M specialist service MUST prevent the use of the room type
         # `de.gematik.tim.roomtype.default.v2` on room creation (TIM 1.2)
@@ -1570,6 +1569,12 @@ class InviteChecker:
         return True
 
 
+def may_federate(creation_content: Mapping[str, Any]) -> bool:
+    # `m.federate` defaults to True. Only a real `false` counts as one: a client can
+    # send `null` or `0`, and other servers need not read that as `false`.
+    return creation_content.get(EventContentFields.FEDERATE, True) is not False
+
+
 def is_room_federate_capable(context: StateMap[EventBase]) -> bool:
     # Guard that this can not be called unless the context has the creation event. That means this function should only
     # be used in `check_event_allowed()` for any other event
@@ -1579,5 +1584,4 @@ def is_room_federate_capable(context: StateMap[EventBase]) -> bool:
 
     # Do the above so this is not an uninformative KeyError
     creation_event = context[(EventTypes.Create, "")]
-    # `m.federate` defaults to True if unspecified
-    return creation_event.content.get(EventContentFields.FEDERATE, True)
+    return may_federate(creation_event.content)

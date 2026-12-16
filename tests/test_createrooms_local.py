@@ -133,24 +133,50 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
         # invited, and the message was sent
         assert room_id, "Server notices room should have been found"
 
-    @parameterized.expand([("private", False), ("public", True)])
+    @parameterized.expand([("true", True), ("null", None), ("zero", 0)])
+    def test_create_public_room_never_federates(self, _: str, federate: Any) -> None:
+        """
+        Test that a public room gets `m.federate: false`, whatever the client asks for
+        """
+        room_id = self.create_local_room(
+            self.pro_user_a,
+            is_public=True,
+            override_content={"creation_content": {"m.federate": federate}},
+        )
+        assert room_id, "Public room should be created"
+        create_event = self.helper.get_state(
+            room_id, EventTypes.Create, tok=self.access_token_a
+        )
+        assert create_event["m.federate"] is False
+
+    @parameterized.expand(
+        [
+            ("private", False, True),
+            ("private_not_federated", False, False),
+            ("public", True, False),
+        ]
+    )
     def test_create_room_then_modify_join_rules(
-        self, label: str, is_public: bool
+        self, label: str, is_public: bool, federated: bool
     ) -> None:
         """
-        Test that a misbehaving client can not accidentally make their room public after
-        the room was created
+        Test that no room can be made public after it was created, whether it federates
+        or not
         """
-        room_id = self.create_local_room(self.pro_user_a, is_public=is_public)
+        room_id = self.create_local_room(
+            self.pro_user_a,
+            is_public=is_public,
+            override_content={"creation_content": {"m.federate": federated}},
+        )
         assert room_id, f"{label} room should be created"
-        # This should be ALLOWED for an already public room, it's silly but is idempotent
-        self.helper.send_state(
+        body = self.helper.send_state(
             room_id,
             EventTypes.JoinRules,
             {"join_rule": JoinRules.PUBLIC},
             tok=self.access_token_a,
-            expect_code=HTTPStatus.OK if is_public else HTTPStatus.BAD_REQUEST,
+            expect_code=HTTPStatus.BAD_REQUEST,
         )
+        assert body["errcode"] == "M_INVALID_ROOM_STATE"
 
     @parameterized.expand([("private", False), ("public", True)])
     def test_create_room_then_modify_history_visibility(
