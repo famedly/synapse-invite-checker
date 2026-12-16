@@ -96,6 +96,11 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
                 room_id
             ), f"{label} room from {self.pro_user_d} should be created with invite to: {invitee}"
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25368-01
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS beim Anlegen eines Raumes mittels /createRoom
+    ##% sicherstellen, dass der Parameter invite mit maximal einer MXID befüllt ist und
+    ##% die Anfrage andernfalls mit HTTP 400 und dem Fehlercode M_FORBIDDEN ablehen.
     @parameterized.expand([("public", True), ("private", False)])
     def test_create_room_with_two_invites_fails(
         self, label: str, is_public: bool
@@ -117,6 +122,15 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
                 room_id is None
             ), f"{label} room should not be created with invites to: {invitee_list}"
 
+        channel = self.make_request(
+            "POST",
+            "/createRoom",
+            {"invite": [self.pro_user_b, self.pro_user_c]},
+            access_token=self.map_user_id_to_token[self.pro_user_a],
+        )
+        assert channel.code == 400, channel.result
+        assert channel.json_body["errcode"] == "M_FORBIDDEN"
+
     def test_create_server_notices_room(self) -> None:
         """
         Test that a server notices room works as expected on pro mode servers
@@ -133,6 +147,10 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
         # invited, and the message was sent
         assert room_id, "Server notices room should have been found"
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-26515-01
+    ##= type=test
+    ##% Der TI-M FD MUSS in Räumen mit der Join Rule public sicherstellen, dass diese
+    ##% immer mit m.federate=false erzeugt werden.
     @parameterized.expand([("true", True), ("null", None), ("zero", 0)])
     def test_create_public_room_never_federates(self, _: str, federate: Any) -> None:
         """
@@ -149,6 +167,12 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
         )
         assert create_event["m.federate"] is False
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-28271
+    ##= type=test
+    ##% Der TI-M FD MUSS Anfragen am Endpunkt
+    ##% /rooms/{roomId}/state/{eventType}/{stateKey} mit HTTP 400 und
+    ##% M_INVALID_ROOM_STATE ablehnen wenn die Anfrage die Join Rule im Raum auf
+    ##% public setzt.
     @parameterized.expand(
         [
             ("private", False, True),
@@ -286,6 +310,11 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
             state_events_custom["history_visibility"] == HistoryVisibility.SHARED
         ), "Custom history visibility should be respected"
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28596
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS die Verwendung vom Raumtyp
+    ##% de.gematik.tim.roomtype.default.v2 verhindern, z. B. indem er entsprechende
+    ##% Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
     def test_create_room_with_v2_room_type_rejected(self) -> None:
         channel = self.make_request(
             "POST",
@@ -456,6 +485,44 @@ class LocalEpaModeCreateRoomTest(FederatingModuleApiTestCase):
             expect_code=HTTPStatus.BAD_REQUEST,
         )
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25996-01
+    ##= type=test
+    ##% Der TI-M Fachdienst ePA MUSS Anfragen an den Endpunkten /createRoom,
+    ##% /rooms/{roomId}/state/{eventType}/{stateKey} und /directory/list/room/{roomId}
+    ##% mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen wenn im resultierenden Raum eine
+    ##% oder mehrere der folgenden Einstellungen zutreffen würden:
+    @parameterized.expand(
+        [
+            (EventTypes.JoinRules, "join_rule", JoinRules.PUBLIC),
+            (EventTypes.JoinRules, "join_rule", JoinRules.KNOCK),
+            (EventTypes.JoinRules, "join_rule", JoinRules.RESTRICTED),
+            (EventTypes.JoinRules, "join_rule", JoinRules.KNOCK_RESTRICTED),
+            (
+                EventTypes.RoomHistoryVisibility,
+                "history_visibility",
+                HistoryVisibility.WORLD_READABLE,
+            ),
+        ]
+    )
+    def test_public_settings_are_invalid_room_state(
+        self, event_type: str, key: str, value: str
+    ) -> None:
+        room_id = self.create_local_room(self.epa_user_d, is_public=False)
+        event = {"type": event_type, "state_key": "", "content": {key: value}}
+
+        for method, path, content in (
+            ("POST", "createRoom", {"initial_state": [event]}),
+            ("PUT", f"rooms/{room_id}/state/{event_type}/", event["content"]),
+        ):
+            channel = self.make_request(
+                method,
+                f"/_matrix/client/v3/{path}",
+                content,
+                access_token=self.access_token,
+            )
+            assert channel.code == HTTPStatus.BAD_REQUEST, channel.result
+            assert channel.json_body["errcode"] == "M_INVALID_ROOM_STATE"
+
     def test_create_server_notices_room(self) -> None:
         """
         Test that a server notices room ignores epa restriction rules. This is important
@@ -518,6 +585,11 @@ class LocalEpaModeCreateRoomTest(FederatingModuleApiTestCase):
             state_events_custom["history_visibility"] == HistoryVisibility.SHARED
         ), "Custom history visibility should be respected"
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28596
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS die Verwendung vom Raumtyp
+    ##% de.gematik.tim.roomtype.default.v2 verhindern, z. B. indem er entsprechende
+    ##% Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
     def test_create_room_with_v2_room_type_rejected(self) -> None:
         channel = self.make_request(
             "POST",

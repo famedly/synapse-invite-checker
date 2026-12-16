@@ -3,9 +3,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 from http import HTTPStatus
 from typing import Any
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from parameterized import parameterized
+from synapse.api.constants import EventTypes
 from synapse.server import HomeServer
 from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
@@ -112,6 +113,10 @@ class IncomingRemoteJoinTestCase(FederatingModuleApiTestCase):
             ),
         )
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-26515-01
+    ##= type=test
+    ##% Der TI-M FD MUSS in Räumen mit der Join Rule public sicherstellen, dass diese
+    ##% immer mit m.federate=false erzeugt werden.
     @parameterized.expand([("public", True), ("private", False)])
     def test_local_room_remote_pro_no_invites(self, _: str, is_public: bool) -> None:
         """
@@ -485,6 +490,28 @@ class OutgoingPRORemoteJoinTestCase(FederatingModuleApiTestCase):
             {"default_permissions": {"defaultSetting": "allow all"}}
         )
         return conf
+
+    def test_remote_invite_without_create_event(self) -> None:
+        """
+        Test that an invite whose `invite_room_state` lacks the `m.room.create` event
+        can be received and accepted
+        """
+        remote_room_id = self.create_remote_room(self.remote_pro_user, "10", False)
+        assert remote_room_id is not None
+        remote_room = self.remote_rooms[remote_room_id]
+        create_invite = remote_room.create_send_invite_request
+
+        def without_create_event(sender: str, target: str) -> tuple:
+            pdu, room_state, event_id = create_invite(sender, target)
+            room_state = [e for e in room_state if e["type"] != EventTypes.Create]
+            return pdu, room_state, event_id
+
+        with patch.object(
+            remote_room, "create_send_invite_request", without_create_event
+        ):
+            self.do_remote_invite(self.user_a, self.remote_pro_user, remote_room_id)
+
+        self.do_remote_join(remote_room_id, self.user_a)
 
     @parameterized.expand([("public", True), ("private", False)])
     def test_remote_room_pro_no_invites(self, _: str, is_public: bool) -> None:

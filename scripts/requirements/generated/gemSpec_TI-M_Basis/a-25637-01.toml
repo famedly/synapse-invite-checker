@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25637-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Registrierungs-Dienst MUSS die Föderationsliste stündlich abfragen. Die Prüfung auf Aktualität der Föderationsliste des Registrierungs-Dienstes MUSS zusätzlich bei jeder Anfrage durch einen Messenger-Proxy zur Bereitstellung der Föderationsliste über eine Abfrage beim FHIR-Proxy des VZD-FHIR-Directory erfolgen, sofern die durch den Registrierungs-Dienst vorgehaltene Föderationsliste älter als eine Stunde ist.
+'''
+
+[[exception]]
+quote = '''
+Der Registrierungs-Dienst MUSS die Föderationsliste stündlich abfragen. Die Prüfung auf Aktualität der Föderationsliste des Registrierungs-Dienstes MUSS zusätzlich bei jeder Anfrage durch einen Messenger-Proxy zur Bereitstellung der Föderationsliste über eine Abfrage beim FHIR-Proxy des VZD-FHIR-Directory erfolgen, sofern die durch den Registrierungs-Dienst vorgehaltene Föderationsliste älter als eine Stunde ist.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

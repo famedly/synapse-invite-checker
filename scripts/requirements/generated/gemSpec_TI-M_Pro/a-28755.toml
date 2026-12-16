@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-28755"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Ist in einem Raum, die Join Rule public gesetzt, ohne dass gleichzeitig m.federate=false gesetzt ist, so MUSS der TI-M FD sicherstellen, dass nur solche Nutzer dem Raum beitreten können, die ihren Account auf demselben Homeserver haben auf dem der Raum erstellt wurde.
+'''
+
+[[exception]]
+quote = '''
+Ist in einem Raum, die Join Rule public gesetzt, ohne dass gleichzeitig m.federate=false gesetzt ist, so MUSS der TI-M FD sicherstellen, dass nur solche Nutzer dem Raum beitreten können, die ihren Account auf demselben Homeserver haben auf dem der Raum erstellt wurde.
+'''
+reason = "Kein Server mit diesem Modul hat öffentliche Räume aus der Zeit vor m.federate=false. Bringt ein Kunde welche mit, braucht er eine Migration: Synapse fragt das Modul bei /send_join nicht."

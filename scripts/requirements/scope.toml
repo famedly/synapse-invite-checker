@@ -1,0 +1,157 @@
+# Which requirements the module does not implement (exception) or not fully yet
+# (todo), and why. Every requirement a supported product type binds is either
+# cited by code and a test, or listed here exactly once. README.md says how
+# this file is used.
+
+# Where CI publishes Duvet's report; gate.py links the README's badges to it.
+report = "https://famedly.github.io/synapse-invite-checker/"
+
+# ---------------------------------------------------------------- not this module
+
+[[exception]]
+ids = [
+  "A_25378-01",
+  "A_25539",
+  "A_25540-02",
+  "A_25541-02",
+  "A_25636",
+  "A_26017",
+  "A_26018",
+  "A_26328-01",
+  "A_26329-01",
+  "A_26341-01",
+]
+reason = "Sache der Messenger-Proxies (tim-proxy), über die aller Verkehr des Homeservers läuft. Das Modul hält seine eigene Kopie der Föderationsliste höchstens eine Stunde."
+spec = "gemSpec_TI-M_Basis"
+
+# Checked against Synapse v1.160.0_1 with the settings of the stack tim-pro-1-0-2.
+[[exception]]
+ids = [
+  "A_25818-01",
+  "A_26191",
+  "A_26201",
+  "A_26224",
+  "A_26226",
+  "A_26243",
+  "A_26263",
+  "A_26289",
+  "A_26330",
+  "A_26344",
+  "A_28590",
+]
+reason = "Synapse erfüllt das mit der heutigen Konfiguration selbst."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_22808-01", "A_25352", "A_25353", "A_25395-03", "A_25820-01", "A_26210", "A_28344", "A_28345"]
+reason = "Sache der Synapse-Konfiguration: die Stacks tim-pro-1-0-2 und tim-epa-1-1-2 stellen es ein."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_26265"]
+reason = "Sache der Synapse-Konfiguration, dort noch nicht erfüllt: der Support-Kontakt fehlt."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_25344", "A_25393", "A_25528", "A_25530", "A_25531", "A_25641-01", "A_28337", "A_28597", "A_28598"]
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_26248"]
+reason = "Sache der Synapse-Konfiguration: die Stacks tim-pro-1-0-2 und tim-epa-1-1-2 setzen default_room_version auf 10, die Vorgabe von v1.160.0_1 ist 11. Ist dort eine Version eingetragen, die allowed_room_versions nicht enthält, lehnt das Modul jeden Raum ohne Versionsangabe ab."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_25315", "A_25327", "A_25328", "A_25333", "A_25334", "A_25622", "A_25623"]
+reason = "Organisatorische oder betriebliche Pflicht des Anbieters oder Herstellers, keine Funktion des Moduls."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_25302", "A_26574", "A_26575"]
+reason = "Richtet sich an den TI-M Client."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_25299", "A_25303"]
+reason = "Sache des Deployments: welche Adressen das Modul anspricht und wo TLS endet, legt die Konfiguration fest."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = [
+  "A_25364",
+  "A_25379",
+  "A_25381",
+  "A_25382",
+  "A_25607",
+  "A_25625",
+  "A_25626",
+  "A_25628-01",
+  "A_25637-01",
+  "A_25638",
+  "A_25708",
+  "A_25805",
+  "A_25806",
+  "A_26413",
+  "A_26415",
+  "A_26417",
+  "A_26418",
+  "A_26419",
+]
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_25564-01", "A_25566", "A_25567", "A_25568", "A_25571"]
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."
+spec = "gemSpec_TI-M_Pro"
+
+[[exception]]
+ids = ["A_26518"]
+reason = "Umsetzung im Reverse-Proxy (tim-proxy)."
+spec = "gemSpec_TI-M_Pro"
+
+[[exception]]
+ids = ["A_25553"]
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anlage der Konten; das Modul greift dort nicht ein."
+spec = "gemSpec_TI-M_Pro"
+
+[[exception]]
+ids = ["A_25696", "A_25706-01", "A_25707", "A_26290", "A_26375"]
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anmeldung; das Modul greift dort nicht ein."
+spec = "gemSpec_TI-M_ePA"
+
+[[exception]]
+ids = ["A_28587"]
+reason = "Umsetzung im Reverse-Proxy (tim-proxy)."
+spec = "gemSpec_TI-M_ePA"
+
+[[exception]]
+ids = ["A_28593", "A_28594"]
+reason = "Das Modul löscht bei TI-M ePA keine Inhalte und bittet deshalb niemanden um Erlaubnis."
+spec = "gemSpec_TI-M_ePA"
+
+[[exception]]
+ids = ["A_25690", "A_26000"]
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."
+spec = "gemSpec_TI-M_ePA"
+
+[[exception]]
+ids = ["A_26374"]
+reason = "Sache von Synapse: es beantwortet Profilabfragen."
+spec = "gemSpec_TI-M_Basis"
+
+[[exception]]
+ids = ["A_26520"]
+reason = "Sache von Synapse: es lehnt die Anfrage ab, solange allow_public_rooms_over_federation aus ist (Vorgabe)."
+spec = "gemSpec_TI-M_Pro"
+
+[[exception]]
+ids = ["A_28755"]
+reason = "Kein Server mit diesem Modul hat öffentliche Räume aus der Zeit vor m.federate=false. Bringt ein Kunde welche mit, braucht er eine Migration: Synapse fragt das Modul bei /send_join nicht."
+spec = "gemSpec_TI-M_Pro"
+
+[[exception]]
+ids = ["A_25034", "A_26331"]
+reason = "Umsetzung im Reverse-Proxy (tim-proxy)."
+spec = "gemSpec_TI-M_Basis"

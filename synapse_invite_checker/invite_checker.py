@@ -375,6 +375,10 @@ class InviteChecker:
         run_interval = Config.parse_duration(config.get("room_scan_run_interval", "1h"))
         clamp_minimum_to = Config.parse_duration("1m")
 
+        ##= docs/requirements/gemSpec_TI-M_ePA.md#a-26349
+        ##% Der TI-M Fachdienst MUSS das Intervall für die periodische Entfernung von
+        ##% lokalen Nutzern aus Räumen, in denen sich nur Versicherte befinden,
+        ##% konfigurierbar gestalten.
         # If 'room_scan_run_interval' is not set to 0 for disabling the room scan
         # completely, make sure anything less than the minimum of 1 minute is ignored
         _config.room_scan_run_interval_ms = (
@@ -546,6 +550,10 @@ class InviteChecker:
             )
         return body
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25634
+    ##% Der Messenger-Proxy MUSS wöchentlich prüfen, ob neue X.509-Root-CA-Versionen
+    ##% existieren und Cross-Zertifikate verfügbar sind. Ist dies der Fall, MUSS der
+    ##% Messenger-Proxy diese neuen Root-Versionen in seinen Truststore importieren.
     async def _refresh_trusted_roots_if_due(self) -> None:
         """Every fetch of the federation list checks whether a week has passed"""
         now = self.clock.time_msec()
@@ -563,6 +571,9 @@ class InviteChecker:
         self.trusted_roots = pki.import_roots(self.trusted_roots, entries)
         self.roots_checked_ts = now
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25635
+    ##% Die Gültigkeit des Signaturzertifikates MUSS mit Hilfe des [OCSP-Responder]
+    ##% validiert werden.
     async def _check_ocsp(
         self, signer: x509.Certificate, issuer: x509.Certificate
     ) -> None:
@@ -597,10 +608,18 @@ class InviteChecker:
                 pki.common_name(signer.issuer)
             )
         )
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25632
+        ##% Der Messenger-Proxy MUSS zur Prüfung der Signatur der Föderationsliste das
+        ##% im Signatur-Header enthaltene Signaturzertifikat (öffentliche Schlüssel) und
+        ##% das X.509-Root-CA Zertifikat der TI verwenden.
         pki.verify_chain(signer, issuer, self.trusted_roots)
 
         key = jwk.JWK.from_pem(signer.public_bytes(Encoding.PEM))
 
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26421
+        ##% Der Messenger-Proxy MUSS sicherstellen, dass seine lokale Kopie der
+        ##% Föderationsliste nur dann aktualisiert wird, wenn die Signatur der
+        ##% Föderationsliste anhand des Signaturzertifikats gültig ist.
         jws_verify.verify(key, alg="BP256R1")
 
         await self._check_ocsp(signer, issuer)
@@ -621,6 +640,10 @@ class InviteChecker:
         if fed_list.allowed(domain):
             return True
 
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25537-01
+        ##% Kann ein zu prüfender Servername nicht in der Föderationsliste gefunden
+        ##% werden, so MUSS der TI-M Fachdienst zunächst bei seinem
+        ##% Registrierungs-Dienst eine neue Version abrufen.
         # Per A_25537:
         # The domain wasn't found but the list may have changed since the last look.
         # Re-fetch the list and try again. See:
@@ -639,6 +662,10 @@ class InviteChecker:
         room_version: RoomVersion,
         is_requester_admin: bool = False,
     ) -> None:
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26203
+        ##% Der TI-M Fachdienst MUSS Upgrades auf andere Raumversionen als 9 und 10
+        ##% verhindern, z. B. indem er entsprechende Requests an den Endpunkt
+        ##% /rooms/{roomId}/upgrade mit einer HTTP 400 Response ablehnt.
         if (
             not is_requester_admin
             and room_version.identifier not in self.config.allowed_room_versions
@@ -817,6 +844,11 @@ class InviteChecker:
                 relates_to = event.content.get("m.relates_to")
                 key = relates_to.get("key") if isinstance(relates_to, Mapping) else None
 
+                ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26228-01
+                ##% Der TI-M FD MUSS sicherstellen, dass der Wert des Attributes key im
+                ##% Event-Content in Events des Typs m.reaction nur ein Emoji darstellt,
+                ##% sonst MUSS der Request mit dem Response Code 400 und dem Error Code
+                ##% M_BAD_JSON abgewiesen werden.
                 # `is_emoji()` does not know emoji variations(such as skin tone or gender
                 # identifiers), but `purely_emoji()` does. It also accepts an empty
                 # string and several emoji, hence the count.
@@ -834,6 +866,10 @@ class InviteChecker:
                         errors.Codes.BAD_JSON,
                     )
 
+            ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28358
+            ##% TI-M Fachdienste MÜSSEN Redactions der eigenen Nachrichten eines Nutzers
+            ##% ablehnen wenn seit origin_server_ts des zu redactenden Events mehr als
+            ##% 24h vergangen sind.
             # Server admins are exempt, and so is moderation: messages of others
             if event.type == EventTypes.Redaction and event.redacts is not None:
                 redacted_event = await self.api._store.get_event(
@@ -870,6 +906,13 @@ class InviteChecker:
         # However, this callback is run for *every single event created* and should be
         # kept as "light weight" as possible
 
+        ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25996-01
+        ##% Der TI-M Fachdienst ePA MUSS Anfragen an den Endpunkten /createRoom,
+        ##% /rooms/{roomId}/state/{eventType}/{stateKey} und
+        ##% /directory/list/room/{roomId} mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen
+        ##% wenn im resultierenden Raum eine oder mehrere der folgenden Einstellungen
+        ##% zutreffen würden:
+        # Synapse itself refuses the directory, with 403: tim-proxy in front answers 400
         # Forbid certain join rules for EPA
         if event.type == EventTypes.JoinRules:
             join_rule = event.content["join_rule"]
@@ -884,6 +927,11 @@ class InviteChecker:
                     f"Join rule '{join_rule}' is not allowed in TI-M ePA",
                     "M_INVALID_ROOM_STATE",
                 )
+            ##= docs/requirements/gemSpec_TI-M_Pro.md#a-28271
+            ##% Der TI-M FD MUSS Anfragen am Endpunkt
+            ##% /rooms/{roomId}/state/{eventType}/{stateKey} mit HTTP 400 und
+            ##% M_INVALID_ROOM_STATE ablehnen wenn die Anfrage die Join Rule im Raum auf
+            ##% public setzt.
             # PRO: a room is public from its creation on, and then does not federate, or
             # never. While a room is being created, it has no join rule yet.
             elif (
@@ -963,6 +1011,9 @@ class InviteChecker:
         creation_content = request_content.get("creation_content", {})
         can_federate = may_federate(creation_content)
 
+        ##= docs/requirements/gemSpec_TI-M_Pro.md#a-26515-01
+        ##% Der TI-M FD MUSS in Räumen mit der Join Rule public sicherstellen, dass
+        ##% diese immer mit m.federate=false erzeugt werden.
         if self.config.tim_type == TimType.PRO and can_federate and is_public:
             if self.config.override_public_room_federation:
                 logger.debug("Overriding `m.room.create` to disable federation")
@@ -1010,6 +1061,10 @@ class InviteChecker:
                 can_federate,
             )
 
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28596
+        ##% Der TI-M Fachdienst MUSS die Verwendung vom Raumtyp
+        ##% de.gematik.tim.roomtype.default.v2 verhindern, z. B. indem er entsprechende
+        ##% Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
         if creation_content.get("type") == "de.gematik.tim.roomtype.default.v2":
             raise SynapseError(
                 400,
@@ -1029,8 +1084,11 @@ class InviteChecker:
         # has no other information provided.
 
         invite_list: list[str] = request_content.get("invite", [])
-        # Per A_25538, only a single additional user may be invited to a room during
-        # creation. Updated to A_25368-01, same text
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25368-01
+        ##% Der TI-M Fachdienst MUSS beim Anlegen eines Raumes mittels /createRoom
+        ##% sicherstellen, dass der Parameter invite mit maximal einer MXID befüllt ist
+        ##% und die Anfrage andernfalls mit HTTP 400 und dem Fehlercode M_FORBIDDEN
+        ##% ablehen.
         if len(invite_list) > 1:
             raise SynapseError(
                 400,
@@ -1055,6 +1113,10 @@ class InviteChecker:
             "room_version", self.api._hs.config.server.default_room_version.identifier
         )
 
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26202
+        ##% Der TI-M Fachdienst MUSS die Verwendung anderer Raumversionen als 9 und 10
+        ##% beim Erstellen von Räumen verhindern, z. B. indem er entsprechende Requests
+        ##% an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
         if room_version not in self.config.allowed_room_versions:
             raise SynapseError(
                 400,
@@ -1101,6 +1163,13 @@ class InviteChecker:
         inviter_domain = UserID.from_string(inviter).domain
         invitee_domain = UserID.from_string(invitee).domain
 
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25532-01
+        ##% Der TI-M Fachdienst MUSS bei Einladung per /invite oder /createRoom die
+        ##% eingeladene MXID auf Föderationszugehörigkeit prüfen.
+        ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25534-01
+        ##% Kann nach Aktualisierung der Föderationsliste ein Servername weiterhin nicht
+        ##% in der Liste gefunden werden, so MUSS der TI-M Fachdienst die Anfrage mit
+        ##% HTTP 403 und dem Fehlercode M_FORBIDDEN ablehnen.
         # Step 1a, check federation allow list. See:
         # https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/gemSpec_TI-M_Basis_V1.1.1/#A_25534
         if not (
@@ -1117,6 +1186,20 @@ class InviteChecker:
         inviter_is_insurance = await self.is_domain_insurance(inviter_domain)
         invitee_is_insurance = await self.is_domain_insurance(invitee_domain)
 
+        ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25705
+        ##% Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Client-Server
+        ##% Prüfungen Anfragen auf Invite-Events prüfen. Sind der Sender und der
+        ##% Empfänger beide Akteure in der Rolle Versicherter dann MUSS die Einladung
+        ##% vom TI-Messenger-Proxy abgelehnt werden. Ein Akteur ist als Versicherter zu
+        ##% identifizieren, wenn die Domain seiner MXID über den Wert "true" im Feld
+        ##% "isInsurance" innerhalb der Föderationsliste verfügt.
+        ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25704
+        ##% Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Server-Server
+        ##% Prüfungen Anfragen auf Invite-Events prüfen. Ist der Sender oder der
+        ##% Empfänger KEIN Akteur in der Rolle Versicherter, dann MUSS die Einladung vom
+        ##% TI-Messenger-Proxy weitergeleitet werden. Ein Akteur ist als Versicherter zu
+        ##% identifizieren, wenn die Domain seiner MXID über den Wert "true" im Feld
+        ##% "isInsurance" innerhalb der Föderationsliste verfügt.
         # Step 1b
         # Per AF_10233: Deny incoming remote invites if in ePA mode(which means the
         # local user is an 'insured') and if the remote domain is type 'insurance'.
@@ -1171,6 +1254,10 @@ class InviteChecker:
                 logger.warning("Blocking invite to a non-existent local user")
                 return errors.Codes.FORBIDDEN
 
+            ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26021-01
+            ##% Der TI-M Fachdienst MUSS eingehende Einladungen gegen die vom Akteur
+            ##% hinterlegte Berechtigungskonfiguration prüfen und nicht erlaubte
+            ##% Einladungen mit HTTP 403 und dem Fehlercode M_FORBIDDEN ablehnen.
             if not await self.permissions_handler.is_user_allowed(invitee, inviter):
                 logger.debug(
                     "Not allowing invite since local user (%s) did not allow the remote user (%s) in their permissions",
@@ -1242,6 +1329,9 @@ class InviteChecker:
         )
 
     @measure_func("get_timestamp_of_last_eligible_activity_in_room")
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28564
+    ##% TI-M Fachdienste SOLLEN Räume löschen, wenn diese nur State Events enthalten und
+    ##% es nur Membership-Events im Zustand invite gibt, die älter als 14 Tage sind.
     async def get_timestamp_of_last_eligible_activity_in_room(
         self, room_id: str
     ) -> int | None:
@@ -1256,6 +1346,10 @@ class InviteChecker:
         the room should not be considered eligible for automated purging
 
         """
+        ##= docs/requirements/gemSpec_TI-M_ePA.md#a-28338
+        ##% TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung
+        ##% aller lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser
+        ##% Regelung ausgenommen.
         if await self._is_any_non_state_event_in_room(room_id):
             return None
 
@@ -1404,6 +1498,12 @@ class InviteChecker:
             except Exception:
                 logger.exception("Failed to kick a local user from room %s", room_id)
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-28340
+    ##% Implementieren TI-M Pro Fachdienste Funktionen zum automatisch Löschen von
+    ##% Matrix-Events, so MUSS die Löschung serverlokal und ohne direkten Einfluss auf
+    ##% die Föderation erfolgen.
+    # Only this server's copy of the room is deleted. Its own users leave the room first,
+    # which gematik allows; nobody else's membership or event is touched.
     async def schedule_room_for_purge(self, room_id: str) -> None:
         """
         Schedules the deletion of a room from Synapse's database after kicking all users
@@ -1472,6 +1572,15 @@ class InviteChecker:
         if self.config.state_only_room_purge_options.enabled:
             await self.run_state_only_room_purge(all_room_ids)
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-26348-01
+    ##% Der TI-M Fachdienst ePA MUSS in regelmäßigen Abständen lokale Nutzer aus Räumen
+    ##% entfernen, in denen sich nur Versicherte befinden. Als im Raum befindlich MUSS
+    ##% dabei jeder Nutzer angesehen werden, dessen Membership den Wert join oder invite
+    ##% aufweist. Beim Entfernen von Nutzern MUSS deren Membership auf den Wert leave
+    ##% gesetzt werden, ohne dass der Raum als vergessen¹ markiert wird. Die
+    ##% Entscheidung, ob ein Nutzer Versicherter ist oder nicht, MUSS durch Abgleich des
+    ##% Domainteils der MXID gegen die aktuell am Messenger-Proxy verfügbare
+    ##% Föderationsliste erfolgen. ¹ [Client-Server API/#post_matrixclientv3roomsroomidforget]
     async def run_insured_room_scan(self, all_room_ids: set[str]) -> None:
         """
         For shutting down rooms that contain insured members. This will not purge rooms.

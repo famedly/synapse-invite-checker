@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25805"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Die im ID_TOKEN enthaltene ProfessionOID MUSS in der in [gemSpec_OID] in der Tabelle "Tab_PKI_403-x OID-Festlegung Institutionen im X.509-Zertifikat der SMC-B" gelisteten OIDs vorhanden sein.
+'''
+
+[[exception]]
+quote = '''
+Die im ID_TOKEN enthaltene ProfessionOID MUSS in der in [gemSpec_OID] in der Tabelle "Tab_PKI_403-x OID-Festlegung Institutionen im X.509-Zertifikat der SMC-B" gelisteten OIDs vorhanden sein.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

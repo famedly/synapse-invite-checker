@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26017"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Es MUSS sichergestellt werden, dass der Registrierungs-Dienst die Föderationsliste auf Aktualität überprüft, bevor eine aktualisierte Liste durch den Messenger-Proxy abgerufen werden kann. Ebenfalls MUSS sichergestellt werden, dass der Messenger-Proxy tatsächlich überprüft, ob die Matrix-Domain des anderen Messenger-Service Teil der Föderationsliste ist.
+'''
+
+[[exception]]
+quote = '''
+Es MUSS sichergestellt werden, dass der Registrierungs-Dienst die Föderationsliste auf Aktualität überprüft, bevor eine aktualisierte Liste durch den Messenger-Proxy abgerufen werden kann. Ebenfalls MUSS sichergestellt werden, dass der Messenger-Proxy tatsächlich überprüft, ob die Matrix-Domain des anderen Messenger-Service Teil der Föderationsliste ist.
+'''
+reason = "Sache der Messenger-Proxies (tim-proxy), über die aller Verkehr des Homeservers läuft. Das Modul hält seine eigene Kopie der Föderationsliste höchstens eine Stunde."

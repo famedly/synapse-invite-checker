@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26328-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS bei eingehender Kommunikation auf folgenden Endpunkten die Pfadkomponente {serverName} auf Föderationszugehörigkeit prüfen:
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst MUSS bei eingehender Kommunikation auf folgenden Endpunkten die Pfadkomponente {serverName} auf Föderationszugehörigkeit prüfen:
+'''
+reason = "Sache der Messenger-Proxies (tim-proxy), über die aller Verkehr des Homeservers läuft. Das Modul hält seine eigene Kopie der Föderationsliste höchstens eine Stunde."

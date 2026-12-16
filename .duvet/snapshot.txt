@@ -1,0 +1,362 @@
+SPECIFICATION: [gemSpec_TI-M_Basis V1.2.0](docs/requirements/gemSpec_TI-M_Basis.md)
+  SECTION: [A_25528](#a-25528)
+    TEXT[!MUST,exception]: Ein serverseitiges Bridging zu anderen Messaging-Protokollen DARF NICHT vom TI-M FD unterstützt werden.
+
+  SECTION: [A_25641-01](#a-25641-01)
+    TEXT[!MUST,exception]: Als Basis MUSS die Matrix Spezifikation in der Version 1.11 verwendet werden.
+
+  SECTION: [A_25395-03](#a-25395-03)
+    TEXT[!MUST,exception]: Die folgende Tabelle listet die Module aus der Matrix Spezifikation und die Neudefinition der Vorgaben.
+
+  SECTION: [A_25423](#a-25423)
+    TEXT[!SHOULD]: Das unter [Client-Server API/#recommendations-when-sending-messages] beschriebene Verhalten für das Retry und die Order auf Clientseite ist mit MUSS und nicht mit SHOULD zu implementieren.
+
+  SECTION: [A_26574](#a-26574)
+    TEXT[!MUST,exception]: TI-M Clients und Fachdienste MÜSSEN es Akteuren ermöglichen Nachrichten, die gesendet wurden nachdem der Akteur vollständig abgemeldet wurde, nach erneuter Anmeldung zu entschlüsseln.
+
+  SECTION: [A_26575](#a-26575)
+    TEXT[!MUST,exception]: TI-M Clients MÜSSEN Schlüsselmaterial, das zum Entschlüsseln von Nachrichten nach Wiederanmeldung benötigt wird, wie in [SSSS] beschrieben speichern.
+
+  SECTION: [A_26228-01](#a-26228-01)
+    TEXT[!MUST,implementation,test]: Der TI-M FD MUSS sicherstellen, dass der Wert des Attributes key im Event-Content in Events des Typs m.reaction nur ein Emoji darstellt, sonst MUSS der Request mit dem Response Code 400 und dem Error Code M_BAD_JSON abgewiesen werden.
+
+  SECTION: [A_28590](#a-28590)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS GET und POST - Anfragen an den Endpunkt /federation/v1/publicRooms mit HTTP 403 und M_FORBIDDEN ablehnen.
+
+  SECTION: [A_25364](#a-25364)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS das durch den zentralen IDP-Dienst ausgestellte ID_TOKEN validieren und die darin enthaltene ProfessionOID gegen die in der Tabelle "Tab_PKI_403-x OID-Festlegung Institutionen im X.509-Zertifikat der SMC-B" gelisteten OIDs gemäß [gemSpec_OID] prüfen.
+
+  SECTION: [A_25628-01](#a-25628-01)
+    TEXT[!SHOULD,exception]: Der Org-Admin SOLL über das Frontend des Registrierungs-Dienstes neue Messenger-Services anlegen und diesen Domains zuweisen können.
+
+  SECTION: [A_25708](#a-25708)
+    TEXT[!MUST,exception]: Der Registrierung-Dienst MUSS sicherstellen, dass ein Akteur in der Rolle "Org-Admin" über die Schnittstelle I_Admin nur Zugriff auf die Messenger-Services erhält, die er sich über den Anwendungsfall AF_10060-03 - Bereitstellung eines Messenger-Service für eine Organisation.
+
+  SECTION: [A_25607](#a-25607)
+    TEXT[!MUST,exception]: Der Registierungs-Dienst MUSS den Messenger-Proxies eine Schnittstelle für die Bereitstellung der Föderationsliste zur Verfügung stellen.
+
+  SECTION: [A_25625](#a-25625)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die 2-stufige Anmeldung am VZD-FHIR-Directory für die tim-provider-services Schnittstelle unterstützen.
+
+  SECTION: [A_25626](#a-25626)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die an der Schnittstelle I_VZD_TIM_Provider_Services angebotenen Funktionen, den Messenger-Proxies und dem Frontend des Registrierungs-Dienstes zur Verfügung stellen.
+
+  SECTION: [A_25378-01](#a-25378-01)
+    TEXT[!MUST,exception]: Alle ein- und ausgehende Kommunikation des Matrix Homeservers MUSS über den eigenen Messenger-Proxy erfolgen.
+
+  SECTION: [A_25539](#a-25539)
+    TEXT[!MUST,exception]: Der Messenger-Proxy MUSS dem VZD-FHIR-Directory Zugriff auf den Endpunkt /_matrix/federation/v1/openid/userinfo der Matrix-Homeserver ermöglichen.
+
+  SECTION: [A_25632](#a-25632)
+    TEXT[!MUST,implementation,test]: Der Messenger-Proxy MUSS zur Prüfung der Signatur der Föderationsliste das im Signatur-Header enthaltene Signaturzertifikat (öffentliche Schlüssel) und das X.509-Root-CA Zertifikat der TI verwenden.
+
+  SECTION: [A_25635](#a-25635)
+    TEXT[!MUST,implementation,test]: Die Gültigkeit des Signaturzertifikates MUSS mit Hilfe des [OCSP-Responder] validiert werden.
+
+  SECTION: [A_25634](#a-25634)
+    TEXT[!MUST,implementation,test]: Der Messenger-Proxy MUSS wöchentlich prüfen, ob neue X.509-Root-CA-Versionen existieren und Cross-Zertifikate verfügbar sind. Ist dies der Fall, MUSS der Messenger-Proxy diese neuen Root-Versionen in seinen Truststore importieren.
+
+  SECTION: [A_25530](#a-25530)
+    TEXT[!MUST,exception]: TI-M FD MÜSSEN sicherstellen, dass die Matrix-Homeserver die [Client-Server API] umsetzen.
+
+  SECTION: [A_25344](#a-25344)
+    TEXT[!MUST,exception]: TI-M FD MÜSSEN sicherstellen, dass die Matrix-Homeserver die [Server-Server API] umsetzen.
+
+  SECTION: [A_25531](#a-25531)
+    TEXT[!MUST,exception]: TI-M FD MÜSSEN sicherstellen, dass die Matrix-Homeserver [Matrix Appendices] umsetzen.
+
+  SECTION: [A_26191](#a-26191)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS jedes Request zum Endpunkt /login/get_token1 mit einer HTTP 400/404 Response beantworten, ohne ein Token auszustellen. 1 [Client-Server API/#post_matrixclientv1loginget_token]
+
+  SECTION: [A_26243](#a-26243)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS das Registrieren von Gastzugängen unterbinden, indem er Requests zum Endpunkt /register1 mit dem Queryparameter kind=guest mit einer HTTP 403 Response beantwortet ohne ein Access Token auszustellen. 1 [Client-Server API/#post_matrixclientv3register]
+
+  SECTION: [A_25393](#a-25393)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS die Komponente Matrix-Homeserver so implementieren, dass bei erfolgreichem Aufruf der [Client-Server API] Endpoints /login und /register neue access token und refresh token ausgegeben werden.
+
+  SECTION: [A_25352](#a-25352)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS die Komponente Matrix-Homeserver so implementieren, dass vom Matrix-Homeserver ausgestellte access token eine Gültigkeitsdauer von max. 24 Stunden haben.
+
+  SECTION: [A_25353](#a-25353)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS die Komponente Matrix-Homeserver so implementieren, dass vom Matrix-Homeserver ausgestellte refresh token eine Gültigkeitsdauer von max. 6 Monaten haben.
+
+  SECTION: [A_26210](#a-26210)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS Client-Module aus 3.1.3.1 Umdefinition der Module, die den Anforderungs-Level MUSS, SOLL oder KANN tragen, verpflichtend unterstützen.
+
+  SECTION: [A_26224](#a-26224)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS die folgenden Endpunkte zum Abruf öffentlicher Schlüssel durch andere Fachdienste anbieten:
+
+  SECTION: [A_26226](#a-26226)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst DARF die Endpunkte /_matrix/key/v2/server/{keyId} und /_matrix/key/v2/query/{serverName}/{keyId} NICHT aufrufen.
+
+  SECTION: [A_26263](#a-26263)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst DARF den Download von Medien über die nicht authentifizierten Endpunkte
+
+  SECTION: [A_26344](#a-26344)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS Requests zu folgenden Endpunkten mit einer HTTP 404 Response ablehnen ohne die übergebene URL aufzurufen:
+
+  SECTION: [A_26265](#a-26265)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS den Endpunkt /.well-known/matrix/support bereitstellen um dort Kontaktmöglichkeiten zum Org-Admin hinterlegen zu können.
+
+  SECTION: [A_26289](#a-26289)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS nicht authentisierte Requests zu den folgenden Endpunkten mit einer HTTP 401 Response ablehnen:
+
+  SECTION: [A_26374](#a-26374)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS Profilabfragen über die folgenden Endpunkte erlauben, sofern der anfragende und der angefragte Nutzer gemeinsame Räume haben:
+
+  SECTION: [A_26330](#a-26330)
+    TEXT[!MUST,exception]: Der Matrix Homeserver MUSS ausgehende Requests zum Endpunkt /_matrix/federation/v1/version¹ gemäß [Server-Server API/#request-authentication] authentisieren.
+
+  SECTION: [A_26331](#a-26331)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS nicht authentisierte Requests zum Endpunkt /_matrix/federation/v1/version¹ mit einer HTTP 401 Response ablehnen. ¹ [Server-Server API/#get_matrixfederationv1version]
+
+  SECTION: [A_25299](#a-25299)
+    TEXT[!MUST,exception]: Sämtliche Kommunikation zwischen Komponenten des TI-M Dienstes MUSS TLS-verschlüsselt erfolgen, sofern die Kommunikation die Grenzen einer virtuellen/physischen Maschine überschreitet.
+
+  SECTION: [A_25303](#a-25303)
+    TEXT[!MUST,exception]: Im Rahmen der Kommunikation per TLS MUSS mindestens serverseitiges TLS verwendet werden.
+
+  SECTION: [A_25301](#a-25301)
+    TEXT[!MUST,implementation,test]: Server MÜSSEN Clients authentifizieren, bevor Ihnen - den Clients - Zugriff auf Ressourcen gewährt wird, die nicht frei zur Verfügung stehen.
+
+  SECTION: [A_25302](#a-25302)
+    TEXT[!SHOULD,exception]: Clients SOLLEN sich gegenüber Servern per TLS-Client-Zertifikat oder einem Verfahren mit vergleichbarem Sicherheitsniveau authentisieren.
+
+  SECTION: [A_25315](#a-25315)
+    TEXT[!MUST,exception]: TI-Messenger-Hersteller DÜRFEN NICHT Daten zu Profilingzwecken sammeln. Dies betrifft insbesondere eine Überwachung, welche Akteure mit welchen anderen Akteuren kommunizieren.
+
+  SECTION: [A_25317](#a-25317)
+    TEXT[!MUST,implementation,test]: Falls im TI-M FD eine Protokollierung zum Zwecke der Fehler- bzw. Störungsbehebung erfolgt, MUSS der Fachdienst unter Berücksichtigung des Art. 25 Abs. 2 DSGVO sicherstellen, dass in den Protokolldaten entsprechend dem Datenschutzgrundsatz nach Art. 5 DSGVO nur personenbezogene Daten in der Art und dem Umfang enthalten sind, wie sie zur Behebung erforderlich sind und dass die erzeugten Protokolldaten im Fachdienst nach der Behebung unverzüglich gelöscht werden. Sofern andere gesetzliche Grundlagen wie §331 SGB V nicht überwiegen, sind hierzu nur anonymisierte Daten zu protokollieren.
+
+  SECTION: [A_25327](#a-25327)
+    TEXT[!MUST,exception]: TI-M FD-Hersteller MÜSSEN Maßnahmen umsetzen, um die Auswirkung von unentdeckten Schwachstellen in benutzten Software-Bibliotheken zu minimieren.
+
+  SECTION: [A_25328](#a-25328)
+    TEXT[!MUST,exception]: Die zur Minimierung der Auswirkungen von unentdeckten Schwachstellen in benutzten Software-Bibliotheken umgesetzten Maßnahmen MÜSSEN wenigstens die gleiche Wirksamkeit aufweisen, wie die Kapselung gemäß [OWASP Proactive Control#C2 Punkt 4].
+
+  SECTION: [A_25333](#a-25333)
+    TEXT[!MUST,exception]: TI-M FD-Hersteller MÜSSEN sämtliche nicht in der TI-Messenger-Spezifikation beschriebenen Abweichungen vom Matrix-Protokoll oder den MUST- oder SHOULD-Empfehlungen des Matrix-Protokolls dokumentieren und begründen.
+
+  SECTION: [A_25334](#a-25334)
+    TEXT[!MUST,exception]: TI-M FD-Hersteller MÜSSEN sicherstellen, dass alle implementierten Funktionen, die über den gewöhnlichen Funktionsumfang einer TI-Messenger-Komponente hinausgehen, die Sicherheit des Produkts nicht gefährden und die Interoperabilität mit anderen TI-Messenger-Produkten gewährleisten.
+
+  SECTION: [A_25623](#a-25623)
+    TEXT[!MUST,exception]: Der Hersteller des TI-M FD MUSS den Fachdienst gegen die Referenzimplementierung erfolgreich testen. Die Testergebnisse sind der gematik vorzulegen.
+
+  SECTION: [A_25622](#a-25622)
+    TEXT[!MUST,exception]: Die TI-Messenger Hersteller MÜSSEN sicherstellen, dass das Testkonzept [gematik Testkonzept] vollständig umgesetzt wird.
+
+  SECTION: [A_25379](#a-25379)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS mindestens alle 24 Stunden, für alle bei ihm registrierten Organisationen mit einem Messenger-Service, prüfen, ob diese im VZD-FHIR-Directory als "active" (Organization.active) eingetragen sind.
+
+  SECTION: [A_25381](#a-25381)
+    TEXT[!MUST,exception]: Wenn die Organisation länger als 30 Kalendertage nicht im VZD-FHIR-Directory "active" (Organization.active) ist, MUSS der TI-Messenger-Anbieter die Domäne dieses Messenger-Service aus der Föderation löschen (siehe FHIR-VZD: I_VZD_TIM_Provider_Services, DELETE /federation/{domain}). Dann DARF erst nach erneuter Authentifizierung per SM(C)-B der Dienst wieder genutzt werden, siehe AF_10103.
+
+  SECTION: [A_25382](#a-25382)
+    TEXT[!MUST,exception]: Wenn z. B. das Vertragsverhältnis zwischen Kunde und TI-Messenger-Anbieter ausläuft, so MUSS der TI-Messenger-Anbieter die dazugehörige Domäne dieses Messenger-Service aus der Föderation löschen (siehe FHIR-VZD: I_VZD_TIM_Provider_Services, DELETE /federation/{domain}) und den Messenger-Service abschalten, so dass dieser nicht mehr erreicht werden kann.
+
+  SECTION: [A_25805](#a-25805)
+    TEXT[!MUST,exception]: Die im ID_TOKEN enthaltene ProfessionOID MUSS in der in [gemSpec_OID] in der Tabelle "Tab_PKI_403-x OID-Festlegung Institutionen im X.509-Zertifikat der SMC-B" gelisteten OIDs vorhanden sein.
+
+  SECTION: [A_25806](#a-25806)
+    TEXT[!MUST,exception]: Die Signatur des vom IDP-Dienst ausgestellten ID_TOKEN MUSS geprüft werden.
+
+  SECTION: [A_26017](#a-26017)
+    TEXT[!MUST,exception]: Es MUSS sichergestellt werden, dass der Registrierungs-Dienst die Föderationsliste auf Aktualität überprüft, bevor eine aktualisierte Liste durch den Messenger-Proxy abgerufen werden kann. Ebenfalls MUSS sichergestellt werden, dass der Messenger-Proxy tatsächlich überprüft, ob die Matrix-Domain des anderen Messenger-Service Teil der Föderationsliste ist.
+
+  SECTION: [A_26018](#a-26018)
+    TEXT[!MUST,exception]: Es MUSS sichergestellt werden, dass die Föderationsliste vom Messenger-Proxy aktuell ist. Dafür MUSS der Messenger-Proxy in einem festen Intervall von einmal pro Stunde eine aktuelle Liste beim Registrierungs-Dienst anfordern.
+
+  SECTION: [A_25637-01](#a-25637-01)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die Föderationsliste stündlich abfragen. Die Prüfung auf Aktualität der Föderationsliste des Registrierungs-Dienstes MUSS zusätzlich bei jeder Anfrage durch einen Messenger-Proxy zur Bereitstellung der Föderationsliste über eine Abfrage beim FHIR-Proxy des VZD-FHIR-Directory erfolgen, sofern die durch den Registrierungs-Dienst vorgehaltene Föderationsliste älter als eine Stunde ist.
+
+  SECTION: [A_26413](#a-26413)
+    TEXT[!MUST,exception]: Der Registierungs-Dienst MUSS folgende Attribute und ihre Typen definieren und vorhalten:
+
+  SECTION: [A_26415](#a-26415)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die aktuelle TI-M Föderationsliste anhand eines gültigen provider-accesstoken am VZD-FHIR-Directory abrufen und an der internen Schnittstelle I_internVerification bereitstellen. Für den Abruf MUSS die am FHIR-Proxy des VZD-FHIR-Directory bereitgestellte Operation getFederationList (GET /tim-provider-services/FederationList/federationList.jws) aufgerufen werden.
+
+  SECTION: [A_25638](#a-25638)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die Föderationsliste für Abfragen der Messenger-Proxies cachen, um nicht bei jeder Anfrage eines Proxies eine Anfrage an das VZD-FHIR-Directory zu stellen.
+
+  SECTION: [A_26417](#a-26417)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS seine eigene Vorhaltezeit der Föderationsliste auf einen festgelegten Wert von 72 Stunden (TTL_Föderationsliste) verlängern, sofern das VZD-FHIR-Directory nicht innerhalb einer definierten Antwortzeit erreichbar und weitere Aktualisierungsversuche erfolglos bleiben (HealthState_VZD und HealthStateCheck_VZD).
+
+  SECTION: [A_25636](#a-25636)
+    TEXT[!MUST,exception]: Der Messenger-Proxy MUSS die Kommunikation zu anderen Matrix-Homeservern einstellen, wenn Alter_Föderationsliste den Wert von TTL_Föderationsliste erreicht.
+
+  SECTION: [A_26418](#a-26418)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS ein Incident-Event erzeugen, welches durch ein Drittsystem aufgefangen werden kann (z. B. ein ITSM-System) und es MUSS ein Incident beim VZD-FHIR-Directory-Anbieter eingestellt werden, sofern das VZD-FHIR-Directory nicht innerhalb einer definierten Antwortzeit erreichbar und weitere Aktualisierungsversuche erfolglos bleiben (HealthState_VZD und HealthStateCheck_VZD).
+
+  SECTION: [A_26419](#a-26419)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS die vorgehaltene Föderationsliste weiterhin bereitstellen, bis zur Behebung eines Aktualisierungsstörfalls bzw. -incidents, aber höchstens bis zum Erreichen der festgelegten Vorhaltezeit (TTL_Föderationsliste).
+
+  SECTION: [A_26421](#a-26421)
+    TEXT[!MUST,implementation,test]: Der Messenger-Proxy MUSS sicherstellen, dass seine lokale Kopie der Föderationsliste nur dann aktualisiert wird, wenn die Signatur der Föderationsliste anhand des Signaturzertifikats gültig ist.
+
+  SECTION: [A_25537-01](#a-25537-01)
+    TEXT[!MUST,implementation,test]: Kann ein zu prüfender Servername nicht in der Föderationsliste gefunden werden, so MUSS der TI-M Fachdienst zunächst bei seinem Registrierungs-Dienst eine neue Version abrufen.
+
+  SECTION: [A_25534-01](#a-25534-01)
+    TEXT[!MUST,implementation,test]: Kann nach Aktualisierung der Föderationsliste ein Servername weiterhin nicht in der Liste gefunden werden, so MUSS der TI-M Fachdienst die Anfrage mit HTTP 403 und dem Fehlercode M_FORBIDDEN ablehnen.
+
+  SECTION: [A_25368-01](#a-25368-01)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS beim Anlegen eines Raumes mittels /createRoom sicherstellen, dass der Parameter invite mit maximal einer MXID befüllt ist und die Anfrage andernfalls mit HTTP 400 und dem Fehlercode M_FORBIDDEN ablehen.
+
+  SECTION: [A_25532-01](#a-25532-01)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS bei Einladung per /invite oder /createRoom die eingeladene MXID auf Föderationszugehörigkeit prüfen.
+
+  SECTION: [A_26328-01](#a-26328-01)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS bei eingehender Kommunikation auf folgenden Endpunkten die Pfadkomponente {serverName} auf Föderationszugehörigkeit prüfen:
+
+  SECTION: [A_25540-02](#a-25540-02)
+    TEXT[!MUST,exception]: Ist auf einem eingehenden Request im Authorization-Header das Attribut origin¹ gesetzt, so MUSS der TI-M Fachdienst den enthaltenen Servernamen auf Föderationszugehörigkeit prüfen. ¹ [Server-Server API/#request-authentication]
+
+  SECTION: [A_25541-02](#a-25541-02)
+    TEXT[!MUST,exception]: Ist auf einem ausgehenden Request im Authorization-Header das Attribut destination¹ gesetzt, so MUSS der TI-M Fachdienst den enthaltenen Servernamen auf Föderationszugehörigkeit prüfen. ¹ [Server-Server API/#request-authentication]
+
+  SECTION: [A_26329-01](#a-26329-01)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS bei ausgehender Kommunikation zum Endpunkt /.well-known/matrix/server den im Host-Header enthaltenen Servernamen auf Föderationszugehörigkeit prüfen.
+
+  SECTION: [A_26341-01](#a-26341-01)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS bei ausgehender Kommunikation auf folgenden Endpunkten die Pfadkomponente {serverName} auf Föderationszugehörigkeit prüfen:
+
+  SECTION: [A_26021-01](#a-26021-01)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS eingehende Einladungen gegen die vom Akteur hinterlegte Berechtigungskonfiguration prüfen und nicht erlaubte Einladungen mit HTTP 403 und dem Fehlercode M_FORBIDDEN ablehnen.
+
+  SECTION: [A_25034](#a-25034)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS das Push-Format "event_id_only" beim Anlegen eines Pushers über die [Client-Server API/#push-notifications] durchsetzen.
+
+  SECTION: [A_22808-01](#a-22808-01)
+    TEXT[!MUST,exception]: Push-Nachrichten MÜSSEN vor dem Versenden um einen Zufallswert von 0-10 Sekunden verzögert werden, um timingbasierte Profilbildung zu erschweren.
+
+  SECTION: [A_26201](#a-26201)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS die Raumversionen 9, 10 und 11 gemäß [Room Versions] unterstützen.
+
+  SECTION: [A_26202](#a-26202)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS die Verwendung anderer Raumversionen als 9 und 10 beim Erstellen von Räumen verhindern, z. B. indem er entsprechende Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
+
+  SECTION: [A_26248](#a-26248)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS beim Erstellen von Räumen standardmäßig Raumversion 10 verwenden, sofern vom TI-M Client keine andere Version angefragt wurde.
+
+  SECTION: [A_26203](#a-26203)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS Upgrades auf andere Raumversionen als 9 und 10 verhindern, z. B. indem er entsprechende Requests an den Endpunkt /rooms/{roomId}/upgrade mit einer HTTP 400 Response ablehnt.
+
+  SECTION: [A_25820-01](#a-25820-01)
+    TEXT[!SHOULD,exception]: An allen Stellen, an denen gemäß [Matrix Specification] die Standard State Events m.room.name und m.room.topic ausgewertet werden, SOLL der Matrix-Homeserver stattdessen die Inhalte der Custom State Events de.gematik.tim.room.name und de.gematik.tim.room.topic verwenden. Dies betrifft insbesondere die Zusammenstellung des Stripped State¹ von Räumen, die Replikation von State Events im Rahmen von Raum-Upgrades und die serverseitige Suche in Events. ¹ [Client-Server API/#stripped-state]
+
+  SECTION: [A_28596](#a-28596)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS die Verwendung vom Raumtyp de.gematik.tim.roomtype.default.v2 verhindern, z. B. indem er entsprechende Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
+
+  SECTION: [A_25818-01](#a-25818-01)
+    TEXT[!MUST,exception]: Der Matrix-Homeserver MUSS den Custom Room Type de.gematik.tim.roomtype.default.v1 entgegennehmen können, ohne diesen auszuwerten, abzuweisen oder mit einer Fehlermeldung zu reagieren.
+
+  SECTION: [A_28337](#a-28337)
+    TEXT[!MUST,exception]: TI-M Fachdienste DÜRFEN Medien NICHT ohne vorige Bestätigung des Akteurs, der den Upload durchgeführt hat Löschen.
+
+  SECTION: [A_28597](#a-28597)
+    TEXT[!MAY,exception]: TI-M Fachdienste KÖNNEN den Akteur nur um die Löscherlaubnis ersuchen, wenn der Speicherplatz für die hochgeladenen Medien des Akteurs einen konfigurierbaren Wert (mindestens 1GB) überschreitet.
+
+  SECTION: [A_28598](#a-28598)
+    TEXT[!MAY,exception]: TI-M Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung der Medien ersuchen.
+
+  SECTION: [A_28564](#a-28564)
+    TEXT[!SHOULD,implementation,test]: TI-M Fachdienste SOLLEN Räume löschen, wenn diese nur State Events enthalten und es nur Membership-Events im Zustand invite gibt, die älter als 14 Tage sind.
+
+  SECTION: [A_28344](#a-28344)
+    TEXT[!MUST,exception]: TI-M Fachdienste DÜRFEN bei Aufruf der API /leave NICHT automatisch ein /forget ausführen.
+
+  SECTION: [A_28345](#a-28345)
+    TEXT[!MUST,exception]: TI-M Fachdienste MÜSSEN einen Raum und dessen Inhalte lokal löschen, wenn:
+
+  SECTION: [A_28358](#a-28358)
+    TEXT[!MUST,implementation,test]: TI-M Fachdienste MÜSSEN Redactions der eigenen Nachrichten eines Nutzers ablehnen wenn seit origin_server_ts des zu redactenden Events mehr als 24h vergangen sind.
+
+SPECIFICATION: [gemSpec_TI-M_Pro V1.1.1](docs/requirements/gemSpec_TI-M_Pro.md)
+  SECTION: [A_25566](#a-25566)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst Pro MUSS die Schnittstelle I_requestToken für die Ausstellung eines ID_TOKENS (RegService-OpenID-Token) am Registrierungs-Dienst bereitstellen.
+
+  SECTION: [A_25567](#a-25567)
+    TEXT[!MUST,exception]: Der Registrierungs-Dienst MUSS sicherstellen, dass nur für authentifizierte Akteure in der Rolle "Org-Admin" ein RegService-OpenID-Token ausgestellt wird.
+
+  SECTION: [A_25564-01](#a-25564-01)
+    TEXT[!MUST,exception]: Das RegService-OpenID-Token ist ein JSON-Web-Token und MUSS folgende Attribute enthalten:
+
+  SECTION: [A_25571](#a-25571)
+    TEXT[!MUST,exception]: Für die Signatur des RegService-OpenID-Token MUSS der private Schlüssel des Signaturzertifikats C.FD.SIG verwendet werden.
+
+  SECTION: [A_25568](#a-25568)
+    TEXT[!MUST,exception]: Die Gültigkeitsdauer des RegService-OpenID-Tokens DARF NICHT mehr als eine Stunde betragen.
+
+  SECTION: [A_26445-01](#a-26445-01)
+    TEXT[!SHOULD,implementation,test]: Der Messenger-Proxy Pro SOLL eine Schnittstelle auf Basis von [api-messenger/src/openapi/TiMessengerInformation.yaml] implementieren.
+
+  SECTION: [A_26515-01](#a-26515-01)
+    TEXT[!MUST,implementation,test]: Der TI-M FD MUSS in Räumen mit der Join Rule public sicherstellen, dass diese immer mit m.federate=false erzeugt werden.
+
+  SECTION: [A_28755](#a-28755)
+    TEXT[!MUST,exception]: Ist in einem Raum, die Join Rule public gesetzt, ohne dass gleichzeitig m.federate=false gesetzt ist, so MUSS der TI-M FD sicherstellen, dass nur solche Nutzer dem Raum beitreten können, die ihren Account auf demselben Homeserver haben auf dem der Raum erstellt wurde.
+
+  SECTION: [A_28271](#a-28271)
+    TEXT[!MUST,implementation,test]: Der TI-M FD MUSS Anfragen am Endpunkt /rooms/{roomId}/state/{eventType}/{stateKey} mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen wenn die Anfrage die Join Rule im Raum auf public setzt.
+
+  SECTION: [A_26518](#a-26518)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS Requests zu den Endpunkten
+
+  SECTION: [A_26520](#a-26520)
+    TEXT[!MUST,exception]: Der TI-M FD MUSS Requests zum Endpunkt /_matrix/federation/v1/publicRooms mit einer HTTP 403 Response ablehnen.
+
+  SECTION: [A_25553](#a-25553)
+    TEXT[!MUST,exception]: Wird ein Akteur durch einen Chatbot realisiert, MUSS folgende Bildungsregel für den Displaynamen auf dem Homeserver verwendet werden: <Name des Funktionsaccounts> (Chatbot).
+
+  SECTION: [A_28340](#a-28340)
+    TEXT[!MUST,implementation,test]: Implementieren TI-M Pro Fachdienste Funktionen zum automatisch Löschen von Matrix-Events, so MUSS die Löschung serverlokal und ohne direkten Einfluss auf die Föderation erfolgen.
+
+SPECIFICATION: [gemSpec_TI-M_ePA V1.2.0](docs/requirements/gemSpec_TI-M_ePA.md)
+  SECTION: [A_25696](#a-25696)
+    TEXT[!MUST,exception]: Der TI-Messenger Service für ePA MUSS für die Registrierung eines neuen Accounts und für das Login eines Akteurs in der Rolle Versicherter den OIDC authorization code flow mit pushed authorization requests am sektoralen IDP unterstützen.
+
+  SECTION: [A_25996-01](#a-25996-01)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst ePA MUSS Anfragen an den Endpunkten /createRoom, /rooms/{roomId}/state/{eventType}/{stateKey} und /directory/list/room/{roomId} mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen wenn im resultierenden Raum eine oder mehrere der folgenden Einstellungen zutreffen würden:
+
+  SECTION: [A_28587](#a-28587)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst ePA MUSS GET und POST - Anfragen am Endpunkt /_matrix/client/v3/publicRooms zur Abfrage von öffenlichen Räumen mit HTTP 403 und M_FORBIDDEN ablehnen.
+
+  SECTION: [A_26290](#a-26290)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst ePA MUSS Requests zu den folgenden Endpunkten mit einer HTTP 403 Response ablehnen, sofern der anfragende Nutzer keine gemeinsamen Räume mit dem angefragten Nutzer hat:
+
+  SECTION: [A_26375](#a-26375)
+    TEXT[!MUST,exception]: Der TI-M Fachdienst ePA MUSS am Endpunkt /_matrix/client/v3/user_directory/search die Auslieferung von Nutzerprofilen unterbinden, indem er das Feld results in seiner Response immer leer belässt.
+
+  SECTION: [A_26348-01](#a-26348-01)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst ePA MUSS in regelmäßigen Abständen lokale Nutzer aus Räumen entfernen, in denen sich nur Versicherte befinden. Als im Raum befindlich MUSS dabei jeder Nutzer angesehen werden, dessen Membership den Wert join oder invite aufweist. Beim Entfernen von Nutzern MUSS deren Membership auf den Wert leave gesetzt werden, ohne dass der Raum als vergessen¹ markiert wird. Die Entscheidung, ob ein Nutzer Versicherter ist oder nicht, MUSS durch Abgleich des Domainteils der MXID gegen die aktuell am Messenger-Proxy verfügbare Föderationsliste erfolgen. ¹ [Client-Server API/#post_matrixclientv3roomsroomidforget]
+
+  SECTION: [A_26349](#a-26349)
+    TEXT[!MUST,implementation,test]: Der TI-M Fachdienst MUSS das Intervall für die periodische Entfernung von lokalen Nutzern aus Räumen, in denen sich nur Versicherte befinden, konfigurierbar gestalten.
+
+  SECTION: [A_25690](#a-25690)
+    TEXT[!MUST,exception]: Ein Messenger-Service für ePA MUSS nur von Kostenträgern im Gesundheitswesen (=professionOID 1.2.276.0.76.4.59) bereitgestellt werden können.
+
+  SECTION: [A_26000](#a-26000)
+    TEXT[!MUST,exception]: Bei der Bereitstellung eines Messenger-Service für ePA MUSS beim Eintragen der Domain in der Föderationsliste der Wert von "isInsurance" mit "true" belegt werden.
+
+  SECTION: [A_25706-01](#a-25706-01)
+    TEXT[!MUST,exception]: Der TI-M FD ePA MUSS im Rahmen der Registrierung von Akteuren in der Rolle Versicherter den Localpart der MXID mit der KVNR im Lowercase-Format belegen. Für den Domainteil MUSS die Matrix Domain der Krankenkasse für Versicherte in Form eines DNS Namens verwendet werden.
+
+  SECTION: [A_25707](#a-25707)
+    TEXT[!SHOULD,exception]: Der TI-M FD ePA SOLL im Fall der Registrierung oder des Logins den Display Name für die Accounts der Akteure in der Rolle Versicherter aus dem id_token vom sektoralen IDP übernehmen (claim urn:telematik:claims:display_name). Ist dies nicht möglich, so SOLL der TI-M FD ePA den Display Name sinnvoll aus anderen Bestandteilen des id_token zusammensetzen.
+
+  SECTION: [A_25705](#a-25705)
+    TEXT[!MUST,implementation,test]: Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Client-Server Prüfungen Anfragen auf Invite-Events prüfen. Sind der Sender und der Empfänger beide Akteure in der Rolle Versicherter dann MUSS die Einladung vom TI-Messenger-Proxy abgelehnt werden. Ein Akteur ist als Versicherter zu identifizieren, wenn die Domain seiner MXID über den Wert "true" im Feld "isInsurance" innerhalb der Föderationsliste verfügt.
+
+  SECTION: [A_25704](#a-25704)
+    TEXT[!MUST,implementation,test]: Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Server-Server Prüfungen Anfragen auf Invite-Events prüfen. Ist der Sender oder der Empfänger KEIN Akteur in der Rolle Versicherter, dann MUSS die Einladung vom TI-Messenger-Proxy weitergeleitet werden. Ein Akteur ist als Versicherter zu identifizieren, wenn die Domain seiner MXID über den Wert "true" im Feld "isInsurance" innerhalb der Föderationsliste verfügt.
+
+  SECTION: [A_28338](#a-28338)
+    TEXT[!MUST,implementation,test]: TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung aller lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser Regelung ausgenommen.
+
+  SECTION: [A_28593](#a-28593)
+    TEXT[!MAY,exception]: TI-M ePA Fachdienste KÖNNEN den Akteur nur um die Löscherlaubnis ersuchen, wenn die gesendeten und empfangenen Events des Akteurs einen konfigurierbaren Wert (mindestens 1GB) überschreiten.
+
+  SECTION: [A_28594](#a-28594)
+    TEXT[!MAY,exception]: TI-M ePA Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung ersuchen.

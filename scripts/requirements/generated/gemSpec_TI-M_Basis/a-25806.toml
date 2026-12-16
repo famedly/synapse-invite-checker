@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25806"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Die Signatur des vom IDP-Dienst ausgestellten ID_TOKEN MUSS geprüft werden.
+'''
+
+[[exception]]
+quote = '''
+Die Signatur des vom IDP-Dienst ausgestellten ID_TOKEN MUSS geprüft werden.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

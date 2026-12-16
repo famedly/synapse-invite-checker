@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26224"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS die folgenden Endpunkte zum Abruf öffentlicher Schlüssel durch andere Fachdienste anbieten:
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst MUSS die folgenden Endpunkte zum Abruf öffentlicher Schlüssel durch andere Fachdienste anbieten:
+'''
+reason = "Synapse erfüllt das mit der heutigen Konfiguration selbst."

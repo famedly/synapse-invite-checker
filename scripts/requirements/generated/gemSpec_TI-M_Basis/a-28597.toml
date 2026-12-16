@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-28597"
+
+[[spec]]
+level = "MAY"
+quote = '''
+TI-M Fachdienste KÖNNEN den Akteur nur um die Löscherlaubnis ersuchen, wenn der Speicherplatz für die hochgeladenen Medien des Akteurs einen konfigurierbaren Wert (mindestens 1GB) überschreitet.
+'''
+
+[[exception]]
+quote = '''
+TI-M Fachdienste KÖNNEN den Akteur nur um die Löscherlaubnis ersuchen, wenn der Speicherplatz für die hochgeladenen Medien des Akteurs einen konfigurierbaren Wert (mindestens 1GB) überschreitet.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."

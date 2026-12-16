@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-26375"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst ePA MUSS am Endpunkt /_matrix/client/v3/user_directory/search die Auslieferung von Nutzerprofilen unterbinden, indem er das Feld results in seiner Response immer leer belässt.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst ePA MUSS am Endpunkt /_matrix/client/v3/user_directory/search die Auslieferung von Nutzerprofilen unterbinden, indem er das Feld results in seiner Response immer leer belässt.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anmeldung; das Modul greift dort nicht ein."

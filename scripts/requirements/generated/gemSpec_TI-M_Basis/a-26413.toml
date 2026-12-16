@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26413"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Registierungs-Dienst MUSS folgende Attribute und ihre Typen definieren und vorhalten:
+'''
+
+[[exception]]
+quote = '''
+Der Registierungs-Dienst MUSS folgende Attribute und ihre Typen definieren und vorhalten:
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

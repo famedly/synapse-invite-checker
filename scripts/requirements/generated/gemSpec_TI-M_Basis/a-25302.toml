@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25302"
+
+[[spec]]
+level = "SHOULD"
+quote = '''
+Clients SOLLEN sich gegenüber Servern per TLS-Client-Zertifikat oder einem Verfahren mit vergleichbarem Sicherheitsniveau authentisieren.
+'''
+
+[[exception]]
+quote = '''
+Clients SOLLEN sich gegenüber Servern per TLS-Client-Zertifikat oder einem Verfahren mit vergleichbarem Sicherheitsniveau authentisieren.
+'''
+reason = "Richtet sich an den TI-M Client."

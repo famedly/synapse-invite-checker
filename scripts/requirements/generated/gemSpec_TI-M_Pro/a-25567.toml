@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-25567"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Registrierungs-Dienst MUSS sicherstellen, dass nur für authentifizierte Akteure in der Rolle "Org-Admin" ein RegService-OpenID-Token ausgestellt wird.
+'''
+
+[[exception]]
+quote = '''
+Der Registrierungs-Dienst MUSS sicherstellen, dass nur für authentifizierte Akteure in der Rolle "Org-Admin" ein RegService-OpenID-Token ausgestellt wird.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

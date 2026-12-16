@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-26000"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Bei der Bereitstellung eines Messenger-Service für ePA MUSS beim Eintragen der Domain in der Föderationsliste der Wert von "isInsurance" mit "true" belegt werden.
+'''
+
+[[exception]]
+quote = '''
+Bei der Bereitstellung eines Messenger-Service für ePA MUSS beim Eintragen der Domain in der Föderationsliste der Wert von "isInsurance" mit "true" belegt werden.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

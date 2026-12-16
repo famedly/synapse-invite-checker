@@ -1,0 +1,3 @@
+The requirements of gematik's TI-Messenger specifications, quoted word for word
+from https://gemspec.gematik.de. The text is gematik GmbH's. The specifications
+carry no licence statement, and nothing here grants one.

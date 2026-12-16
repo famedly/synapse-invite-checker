@@ -32,6 +32,16 @@ class LoggingTestCase(FederatingModuleApiTestCase):
         self.user = self.register_user("x110000001", "password")
         self.login("x110000001", "password")
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25317
+    ##= type=test
+    ##% Falls im TI-M FD eine Protokollierung zum Zwecke der Fehler- bzw.
+    ##% Störungsbehebung erfolgt, MUSS der Fachdienst unter Berücksichtigung des Art. 25
+    ##% Abs. 2 DSGVO sicherstellen, dass in den Protokolldaten entsprechend dem
+    ##% Datenschutzgrundsatz nach Art. 5 DSGVO nur personenbezogene Daten in der Art und
+    ##% dem Umfang enthalten sind, wie sie zur Behebung erforderlich sind und dass die
+    ##% erzeugten Protokolldaten im Fachdienst nach der Behebung unverzüglich gelöscht
+    ##% werden. Sofern andere gesetzliche Grundlagen wie §331 SGB V nicht überwiegen,
+    ##% sind hierzu nur anonymisierte Daten zu protokollieren.
     def test_no_mxid_above_debug(self) -> None:
         room_id = self.create_local_room(self.user, is_public=False)
         assert room_id is not None

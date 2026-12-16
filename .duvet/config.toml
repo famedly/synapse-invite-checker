@@ -1,0 +1,37 @@
+'$schema' = "https://awslabs.github.io/duvet/config/v0.4.0.json"
+
+# Requirements: scripts/requirements/README.md. One pattern per directory: overlapping
+# patterns would count an annotation twice. `##=` and `##%`, because black rewrites `#=`.
+[[source]]
+pattern = "synapse_invite_checker/**/*.py"
+comment-style = { meta = "##=", content = "##%" }
+
+[[source]]
+pattern = "tests/**/*.py"
+comment-style = { meta = "##=", content = "##%" }
+
+[[specification]]
+source = "docs/requirements/gemSpec_TI-M_Basis.md"
+format = "markdown"
+
+[[specification]]
+source = "docs/requirements/gemSpec_TI-M_Pro.md"
+format = "markdown"
+
+[[specification]]
+source = "docs/requirements/gemSpec_TI-M_ePA.md"
+format = "markdown"
+
+# German requirements are registered explicitly, see scripts/requirements/generate.py.
+[[requirement]]
+pattern = "scripts/requirements/generated/**/*.toml"
+
+[report.html]
+enabled = true
+blob-link = "https://github.com/famedly/synapse-invite-checker/blob/${{ GITHUB_SHA || 'next' }}"
+
+[report.json]
+enabled = true
+
+[report.snapshot]
+enabled = true

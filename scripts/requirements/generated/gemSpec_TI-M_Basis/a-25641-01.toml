@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25641-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Als Basis MUSS die Matrix Spezifikation in der Version 1.11 verwendet werden.
+'''
+
+[[exception]]
+quote = '''
+Als Basis MUSS die Matrix Spezifikation in der Version 1.11 verwendet werden.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."

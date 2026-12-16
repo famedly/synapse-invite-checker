@@ -58,6 +58,11 @@ class RemoteProModeInviteTest(FederatingModuleApiTestCase):
             return NOT_SPAM
         return ret[0]  # return first code instead of all of them to make assert easier
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26021-01
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS eingehende Einladungen gegen die vom Akteur hinterlegte
+    ##% Berechtigungskonfiguration prüfen und nicht erlaubte Einladungen mit HTTP 403
+    ##% und dem Fehlercode M_FORBIDDEN ablehnen.
     def test_invite_from_remote_user(self) -> None:
         """
         Tests that an invite from a remote user.
@@ -155,6 +160,11 @@ class RemoteProModeInviteTest(FederatingModuleApiTestCase):
                     == errors.Codes.FORBIDDEN
                 ), f"'{remote_user_id}' should be BLOCKED from inviting {local_user} (explicit server)"
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25534-01
+    ##= type=test
+    ##% Kann nach Aktualisierung der Föderationsliste ein Servername weiterhin nicht in
+    ##% der Liste gefunden werden, so MUSS der TI-M Fachdienst die Anfrage mit HTTP 403
+    ##% und dem Fehlercode M_FORBIDDEN ablehnen.
     def test_invite_from_remote_outside_of_fed_list(self) -> None:
         """Tests that an invite from a remote server not in the federation list gets denied"""
         for remote_user_id in [
@@ -400,6 +410,14 @@ class RemoteEpaModeInviteTest(FederatingModuleApiTestCase):
                 == errors.Codes.FORBIDDEN
             ), f"'{remote_user_id}' should be BLOCKED from inviting {local_user} (explicit server)"
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25705
+    ##= type=test
+    ##% Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Client-Server Prüfungen
+    ##% Anfragen auf Invite-Events prüfen. Sind der Sender und der Empfänger beide
+    ##% Akteure in der Rolle Versicherter dann MUSS die Einladung vom TI-Messenger-Proxy
+    ##% abgelehnt werden. Ein Akteur ist als Versicherter zu identifizieren, wenn die
+    ##% Domain seiner MXID über den Wert "true" im Feld "isInsurance" innerhalb der
+    ##% Föderationsliste verfügt.
     def test_remote_invite_from_an_insured_domain_fails(self) -> None:
         """
         Test that invites from another insurance domain are rejected with or without

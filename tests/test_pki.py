@@ -343,6 +343,10 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
             self.addCleanup(patcher.stop)
         self.inv_checker._fetch_federation_list.cache_clear()
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25635
+    ##= type=test
+    ##% Die Gültigkeit des Signaturzertifikates MUSS mit Hilfe des [OCSP-Responder]
+    ##% validiert werden.
     async def test_ocsp_decides(self) -> None:
         assert (await self.inv_checker._fetch_federation_list()).domainList == []
 
@@ -351,6 +355,11 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
         with pytest.raises(pki.OcspError, match="REVOKED"):
             await self.inv_checker._fetch_federation_list()
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25634
+    ##= type=test
+    ##% Der Messenger-Proxy MUSS wöchentlich prüfen, ob neue X.509-Root-CA-Versionen
+    ##% existieren und Cross-Zertifikate verfügbar sind. Ist dies der Fall, MUSS der
+    ##% Messenger-Proxy diese neuen Root-Versionen in seinen Truststore importieren.
     async def test_roots_are_checked_weekly(self) -> None:
         async def fetch() -> None:
             self.inv_checker._fetch_federation_list.cache_clear()

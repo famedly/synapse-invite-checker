@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25352"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M FD MUSS die Komponente Matrix-Homeserver so implementieren, dass vom Matrix-Homeserver ausgestellte access token eine Gültigkeitsdauer von max. 24 Stunden haben.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M FD MUSS die Komponente Matrix-Homeserver so implementieren, dass vom Matrix-Homeserver ausgestellte access token eine Gültigkeitsdauer von max. 24 Stunden haben.
+'''
+reason = "Sache der Synapse-Konfiguration: die Stacks tim-pro-1-0-2 und tim-epa-1-1-2 stellen es ein."

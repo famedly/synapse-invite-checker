@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-26520"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M FD MUSS Requests zum Endpunkt /_matrix/federation/v1/publicRooms mit einer HTTP 403 Response ablehnen.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M FD MUSS Requests zum Endpunkt /_matrix/federation/v1/publicRooms mit einer HTTP 403 Response ablehnen.
+'''
+reason = "Sache von Synapse: es lehnt die Anfrage ab, solange allow_public_rooms_over_federation aus ist (Vorgabe)."

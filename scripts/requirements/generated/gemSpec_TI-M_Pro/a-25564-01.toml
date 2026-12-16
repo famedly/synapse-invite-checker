@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-25564-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Das RegService-OpenID-Token ist ein JSON-Web-Token und MUSS folgende Attribute enthalten:
+'''
+
+[[exception]]
+quote = '''
+Das RegService-OpenID-Token ist ein JSON-Web-Token und MUSS folgende Attribute enthalten:
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

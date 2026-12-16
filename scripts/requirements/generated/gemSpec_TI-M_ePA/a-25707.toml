@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-25707"
+
+[[spec]]
+level = "SHOULD"
+quote = '''
+Der TI-M FD ePA SOLL im Fall der Registrierung oder des Logins den Display Name für die Accounts der Akteure in der Rolle Versicherter aus dem id_token vom sektoralen IDP übernehmen (claim urn:telematik:claims:display_name). Ist dies nicht möglich, so SOLL der TI-M FD ePA den Display Name sinnvoll aus anderen Bestandteilen des id_token zusammensetzen.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M FD ePA SOLL im Fall der Registrierung oder des Logins den Display Name für die Accounts der Akteure in der Rolle Versicherter aus dem id_token vom sektoralen IDP übernehmen (claim urn:telematik:claims:display_name). Ist dies nicht möglich, so SOLL der TI-M FD ePA den Display Name sinnvoll aus anderen Bestandteilen des id_token zusammensetzen.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anmeldung; das Modul greift dort nicht ein."

@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26201"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS die Raumversionen 9, 10 und 11 gemäß [Room Versions] unterstützen.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst MUSS die Raumversionen 9, 10 und 11 gemäß [Room Versions] unterstützen.
+'''
+reason = "Synapse erfüllt das mit der heutigen Konfiguration selbst."

@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25528"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Ein serverseitiges Bridging zu anderen Messaging-Protokollen DARF NICHT vom TI-M FD unterstützt werden.
+'''
+
+[[exception]]
+quote = '''
+Ein serverseitiges Bridging zu anderen Messaging-Protokollen DARF NICHT vom TI-M FD unterstützt werden.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."

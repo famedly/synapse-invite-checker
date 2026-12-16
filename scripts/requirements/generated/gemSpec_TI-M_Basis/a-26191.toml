@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26191"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS jedes Request zum Endpunkt /login/get_token1 mit einer HTTP 400/404 Response beantworten, ohne ein Token auszustellen. 1 [Client-Server API/#post_matrixclientv1loginget_token]
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst MUSS jedes Request zum Endpunkt /login/get_token1 mit einer HTTP 400/404 Response beantworten, ohne ein Token auszustellen. 1 [Client-Server API/#post_matrixclientv1loginget_token]
+'''
+reason = "Synapse erfüllt das mit der heutigen Konfiguration selbst."

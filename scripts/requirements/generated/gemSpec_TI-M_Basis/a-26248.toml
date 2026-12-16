@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26248"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS beim Erstellen von Räumen standardmäßig Raumversion 10 verwenden, sofern vom TI-M Client keine andere Version angefragt wurde.
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst MUSS beim Erstellen von Räumen standardmäßig Raumversion 10 verwenden, sofern vom TI-M Client keine andere Version angefragt wurde.
+'''
+reason = "Sache der Synapse-Konfiguration: die Stacks tim-pro-1-0-2 und tim-epa-1-1-2 setzen default_room_version auf 10, die Vorgabe von v1.160.0_1 ist 11. Ist dort eine Version eingetragen, die allowed_room_versions nicht enthält, lehnt das Modul jeden Raum ohne Versionsangabe ab."

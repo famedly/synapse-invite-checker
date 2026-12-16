@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-26349"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS das Intervall für die periodische Entfernung von lokalen Nutzern aus Räumen, in denen sich nur Versicherte befinden, konfigurierbar gestalten.
+'''

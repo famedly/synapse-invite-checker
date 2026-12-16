@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-28337"
+
+[[spec]]
+level = "MUST"
+quote = '''
+TI-M Fachdienste DÜRFEN Medien NICHT ohne vorige Bestätigung des Akteurs, der den Upload durchgeführt hat Löschen.
+'''
+
+[[exception]]
+quote = '''
+TI-M Fachdienste DÜRFEN Medien NICHT ohne vorige Bestätigung des Akteurs, der den Upload durchgeführt hat Löschen.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."

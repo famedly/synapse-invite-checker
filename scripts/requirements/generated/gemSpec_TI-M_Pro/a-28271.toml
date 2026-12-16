@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-28271"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M FD MUSS Anfragen am Endpunkt /rooms/{roomId}/state/{eventType}/{stateKey} mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen wenn die Anfrage die Join Rule im Raum auf public setzt.
+'''

@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-26445-01"
+
+[[spec]]
+level = "SHOULD"
+quote = '''
+Der Messenger-Proxy Pro SOLL eine Schnittstelle auf Basis von [api-messenger/src/openapi/TiMessengerInformation.yaml] implementieren.
+'''

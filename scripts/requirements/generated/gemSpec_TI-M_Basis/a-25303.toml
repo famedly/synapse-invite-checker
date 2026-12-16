@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25303"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Im Rahmen der Kommunikation per TLS MUSS mindestens serverseitiges TLS verwendet werden.
+'''
+
+[[exception]]
+quote = '''
+Im Rahmen der Kommunikation per TLS MUSS mindestens serverseitiges TLS verwendet werden.
+'''
+reason = "Sache des Deployments: welche Adressen das Modul anspricht und wo TLS endet, legt die Konfiguration fest."

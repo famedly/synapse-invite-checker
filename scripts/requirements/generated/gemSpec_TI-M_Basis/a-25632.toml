@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25632"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Messenger-Proxy MUSS zur Prüfung der Signatur der Föderationsliste das im Signatur-Header enthaltene Signaturzertifikat (öffentliche Schlüssel) und das X.509-Root-CA Zertifikat der TI verwenden.
+'''

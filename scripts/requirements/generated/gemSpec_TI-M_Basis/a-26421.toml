@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26421"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Messenger-Proxy MUSS sicherstellen, dass seine lokale Kopie der Föderationsliste nur dann aktualisiert wird, wenn die Signatur der Föderationsliste anhand des Signaturzertifikats gültig ist.
+'''

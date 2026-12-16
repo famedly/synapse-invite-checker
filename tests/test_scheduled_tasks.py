@@ -16,6 +16,7 @@ from synapse.types import TaskStatus, UserID
 from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
 
+import tests.unittest as synapse_test
 from tests.base import FederatingModuleApiTestCase
 from tests.test_utils import (
     DOMAIN_IN_LIST,
@@ -92,6 +93,16 @@ class InsuredOnlyRoomScanTaskTestCase(FederatingModuleApiTestCase):
         self.inject_servers_signing_key(INSURANCE_DOMAIN_IN_LIST)
         self.inject_servers_signing_key(SERVER_NAME_FROM_LIST)
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-26348-01
+    ##= type=test
+    ##% Der TI-M Fachdienst ePA MUSS in regelmäßigen Abständen lokale Nutzer aus Räumen
+    ##% entfernen, in denen sich nur Versicherte befinden. Als im Raum befindlich MUSS
+    ##% dabei jeder Nutzer angesehen werden, dessen Membership den Wert join oder invite
+    ##% aufweist. Beim Entfernen von Nutzern MUSS deren Membership auf den Wert leave
+    ##% gesetzt werden, ohne dass der Raum als vergessen¹ markiert wird. Die
+    ##% Entscheidung, ob ein Nutzer Versicherter ist oder nicht, MUSS durch Abgleich des
+    ##% Domainteils der MXID gegen die aktuell am Messenger-Proxy verfügbare
+    ##% Föderationsliste erfolgen. ¹ [Client-Server API/#post_matrixclientv3roomsroomidforget]
     @parameterized.expand(
         [
             ("pro_join_and_leave", True, True),
@@ -682,6 +693,15 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
     # test for public room on local server
     # test for basic dm between a local and remote epa user
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-28338
+    ##= type=test
+    ##% TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung aller
+    ##% lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser Regelung
+    ##% ausgenommen.
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28564
+    ##= type=test
+    ##% TI-M Fachdienste SOLLEN Räume löschen, wenn diese nur State Events enthalten und
+    ##% es nur Membership-Events im Zustand invite gibt, die älter als 14 Tage sind.
     # I'm not sure I like the hard coding of the user names here, but can not access
     # "self" to just reference it
     @parameterized.expand(
@@ -862,6 +882,56 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
             "end",
         )
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-28340
+    ##= type=test
+    ##% Implementieren TI-M Pro Fachdienste Funktionen zum automatisch Löschen von
+    ##% Matrix-Events, so MUSS die Löschung serverlokal und ohne direkten Einfluss auf
+    ##% die Föderation erfolgen.
+    @synapse_test.override_config({"federation_sender_instances": None})
+    def test_purge_touches_nobody_elses_events(self) -> None:
+        """
+        Test that all other servers hear about a purged room is that our own user left
+        """
+        room_id = self.create_local_room(self.user_a, is_public=False)
+        assert room_id is not None
+        self.helper.invite(room_id, targ=self.remote_pro_user, tok=self.access_token_a)
+        self.send_join(self.remote_pro_user, room_id)
+        self.fed_transport_client.send_transaction.reset_mock()
+
+        self.get_success_or_raise(self.inv_checker.schedule_room_for_purge(room_id))
+        self.reactor.advance(2 * 60)
+
+        assert self.get_success_or_raise(self.store.get_room(room_id)) is None
+        sent = [
+            (pdu["type"], pdu["sender"], pdu["state_key"], pdu["content"]["membership"])
+            for call in self.fed_transport_client.send_transaction.call_args_list
+            for pdu in call.args[0].get_dict()["pdus"]
+        ]
+        assert sent == [(EventTypes.Member, self.user_a, self.user_a, Membership.LEAVE)]
+
+    def test_scheduling_a_room_delete_is_idempotent(self) -> None:
+        room_id = f"!fake_room_name:{self.server_name_for_this_server}"
+        pretest_delete_tasks = self.get_success_or_raise(
+            self.inv_checker.get_delete_tasks_by_room(room_id)
+        )
+        assert len(pretest_delete_tasks) == 0
+
+        self.get_success_or_raise(self.inv_checker.schedule_room_for_purge(room_id))
+        delete_tasks = self.get_success_or_raise(
+            self.inv_checker.get_delete_tasks_by_room(room_id)
+        )
+        assert len(delete_tasks) == 1
+        delete_task_id = delete_tasks[0].id
+
+        self.get_success_or_raise(self.inv_checker.schedule_room_for_purge(room_id))
+        second_delete_tasks = self.get_success_or_raise(
+            self.inv_checker.get_delete_tasks_by_room(room_id)
+        )
+        assert len(second_delete_tasks) == 1
+        assert delete_task_id == second_delete_tasks[0].id
+
+    # I'm not sure I like the hard coding of the usernames here, but can not access
+    # "self" to just reference it
     def test_room_scan_ignores_incomplete_rooms_without_state(self) -> None:
         """
         Test that a partially formed room does not break the room scanner, but instead

@@ -152,6 +152,12 @@ class ReactionLimitationTestCase(FederatingModuleApiTestCase):
             expect_code=HTTPStatus.OK,
         )
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26228-01
+    ##= type=test
+    ##% Der TI-M FD MUSS sicherstellen, dass der Wert des Attributes key im
+    ##% Event-Content in Events des Typs m.reaction nur ein Emoji darstellt, sonst MUSS
+    ##% der Request mit dem Response Code 400 und dem Error Code M_BAD_JSON abgewiesen
+    ##% werden.
     @parameterized.expand([("empty", ""), ("missing", None), ("number", 1)])
     def test_reaction_without_an_emoji(self, _: str, key: str | int | None) -> None:
         room_id = self.create_local_room(self.user_a, is_public=False)

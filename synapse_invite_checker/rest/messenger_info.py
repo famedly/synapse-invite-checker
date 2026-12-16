@@ -33,6 +33,9 @@ async def authenticate(api: ModuleApi, request: SynapseRequest) -> None:
     Accept the Matrix OpenID token gematik's schema asks for, and the access token the
     Famedly app sends. This only verifies that the requester is one of our users.
     """
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25301
+    ##% Server MÜSSEN Clients authentifizieren, bevor Ihnen - den Clients - Zugriff
+    ##% auf Ressourcen gewährt wird, die nicht frei zur Verfügung stehen.
     token = BaseAuth.get_access_token_from_request(request)
     user_id = await api._store.get_user_id_for_open_id_token(
         token, api._hs.get_clock().time_msec()
@@ -58,6 +61,9 @@ def _gematik_errors(on_get):
     return wrapper
 
 
+##= docs/requirements/gemSpec_TI-M_Pro.md#a-26445-01
+##% Der Messenger-Proxy Pro SOLL eine Schnittstelle auf Basis von
+##% [api-messenger/src/openapi/TiMessengerInformation.yaml] implementieren.
 class MessengerInfoResource(RestServlet):
     def __init__(self, api: ModuleApi, config: InviteCheckerConfig):
         super().__init__()

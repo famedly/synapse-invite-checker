@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-26330"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Matrix Homeserver MUSS ausgehende Requests zum Endpunkt /_matrix/federation/v1/version¹ gemäß [Server-Server API/#request-authentication] authentisieren.
+'''
+
+[[exception]]
+quote = '''
+Der Matrix Homeserver MUSS ausgehende Requests zum Endpunkt /_matrix/federation/v1/version¹ gemäß [Server-Server API/#request-authentication] authentisieren.
+'''
+reason = "Synapse erfüllt das mit der heutigen Konfiguration selbst."

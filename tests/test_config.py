@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 import re
+from datetime import timedelta
 from typing import Any, ClassVar
 from unittest import TestCase
 
@@ -167,6 +168,20 @@ class ConfigParsingTestCase(TestCase):
         # This is allowed
         test_config.update({"allowed_room_versions": ["8"]})
         assert InviteChecker.parse_config(test_config)
+
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-26349
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS das Intervall für die periodische Entfernung von
+    ##% lokalen Nutzern aus Räumen, in denen sich nur Versicherte befinden,
+    ##% konfigurierbar gestalten.
+    def test_room_scan_interval_is_configurable(self) -> None:
+        config = InviteChecker.parse_config(
+            {**self.config, "room_scan_run_interval": "2h"}
+        )
+        assert (
+            config.room_scan_run_interval_ms
+            == timedelta(hours=2).total_seconds() * 1000
+        )
 
     def test_parse_duration_parameters(self) -> None:
         test_config = self.config.copy()

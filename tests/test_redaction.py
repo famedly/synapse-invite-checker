@@ -84,6 +84,11 @@ class RedactionTimeLimitTestCase(FederatingModuleApiTestCase):
             expect_code=HTTPStatus.OK,
         )
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28358
+    ##= type=test
+    ##% TI-M Fachdienste MÜSSEN Redactions der eigenen Nachrichten eines Nutzers
+    ##% ablehnen wenn seit origin_server_ts des zu redactenden Events mehr als 24h
+    ##% vergangen sind.
     def test_redaction_after_24h_rejected(self) -> None:
         room_id = self.create_local_room(self.user_a, is_public=False)
         assert room_id is not None

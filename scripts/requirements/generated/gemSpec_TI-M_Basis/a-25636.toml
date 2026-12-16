@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25636"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der Messenger-Proxy MUSS die Kommunikation zu anderen Matrix-Homeservern einstellen, wenn Alter_Föderationsliste den Wert von TTL_Föderationsliste erreicht.
+'''
+
+[[exception]]
+quote = '''
+Der Messenger-Proxy MUSS die Kommunikation zu anderen Matrix-Homeservern einstellen, wenn Alter_Föderationsliste den Wert von TTL_Föderationsliste erreicht.
+'''
+reason = "Sache der Messenger-Proxies (tim-proxy), über die aller Verkehr des Homeservers läuft. Das Modul hält seine eigene Kopie der Föderationsliste höchstens eine Stunde."

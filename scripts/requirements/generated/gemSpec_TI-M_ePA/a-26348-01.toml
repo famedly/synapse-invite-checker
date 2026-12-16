@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-26348-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst ePA MUSS in regelmäßigen Abständen lokale Nutzer aus Räumen entfernen, in denen sich nur Versicherte befinden. Als im Raum befindlich MUSS dabei jeder Nutzer angesehen werden, dessen Membership den Wert join oder invite aufweist. Beim Entfernen von Nutzern MUSS deren Membership auf den Wert leave gesetzt werden, ohne dass der Raum als vergessen¹ markiert wird. Die Entscheidung, ob ein Nutzer Versicherter ist oder nicht, MUSS durch Abgleich des Domainteils der MXID gegen die aktuell am Messenger-Proxy verfügbare Föderationsliste erfolgen. ¹ [Client-Server API/#post_matrixclientv3roomsroomidforget]
+'''

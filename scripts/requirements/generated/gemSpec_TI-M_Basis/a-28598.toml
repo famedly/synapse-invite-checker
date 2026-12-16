@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-28598"
+
+[[spec]]
+level = "MAY"
+quote = '''
+TI-M Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung der Medien ersuchen.
+'''
+
+[[exception]]
+quote = '''
+TI-M Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung der Medien ersuchen.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder des Gateways davor; das Modul greift dort nicht ein."

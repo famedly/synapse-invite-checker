@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-25690"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Ein Messenger-Service für ePA MUSS nur von Kostenträgern im Gesundheitswesen (=professionOID 1.2.276.0.76.4.59) bereitgestellt werden können.
+'''
+
+[[exception]]
+quote = '''
+Ein Messenger-Service für ePA MUSS nur von Kostenträgern im Gesundheitswesen (=professionOID 1.2.276.0.76.4.59) bereitgestellt werden können.
+'''
+reason = "Richtet sich an den Registrierungs-Dienst (gematik-manager mit Customer Manager und Zitadel); das Modul ruft von ihm nur die Föderationsliste ab."

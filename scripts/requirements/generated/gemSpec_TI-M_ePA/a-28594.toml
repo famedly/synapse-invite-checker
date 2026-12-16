@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-28594"
+
+[[spec]]
+level = "MAY"
+quote = '''
+TI-M ePA Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung ersuchen.
+'''
+
+[[exception]]
+quote = '''
+TI-M ePA Fachdienste KÖNNEN den Akteur nur nach einem konfigurierbaren Zeitintervall (mindestens 6 Monate) erneut um eine Löschung ersuchen.
+'''
+reason = "Das Modul löscht bei TI-M ePA keine Inhalte und bittet deshalb niemanden um Erlaubnis."

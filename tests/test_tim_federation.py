@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from cryptography import x509
+from jwcrypto.jws import InvalidJWSSignature
 from OpenSSL.crypto import X509StoreContextError
 from pydantic import ValidationError
 from synapse.server import HomeServer
@@ -107,6 +108,21 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
             ), "tested domain was still not allowed but should have been"
             mock_fetch.assert_not_called()
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25537-01
+    ##= type=test
+    ##% Kann ein zu prüfender Servername nicht in der Föderationsliste gefunden werden,
+    ##% so MUSS der TI-M Fachdienst zunächst bei seinem Registrierungs-Dienst eine neue
+    ##% Version abrufen.
+    async def test_unknown_domain_fetches_a_new_list(self) -> None:
+        await self.inv_checker._fetch_federation_list()
+        with patch.object(
+            self.inv_checker,
+            "_raw_federation_list_fetch",
+            AsyncMock(return_value=rawjwt),
+        ) as mock_fetch:
+            assert not await self.inv_checker.is_domain_allowed("not-on-list.example")
+            mock_fetch.assert_called_once()
+
     async def test_failed_refetch_keeps_the_list(self) -> None:
         assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
         with patch.object(
@@ -118,6 +134,33 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
                 await self.inv_checker.is_domain_allowed("not-on-list.example")
             assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26421
+    ##= type=test
+    ##% Der Messenger-Proxy MUSS sicherstellen, dass seine lokale Kopie der
+    ##% Föderationsliste nur dann aktualisiert wird, wenn die Signatur der
+    ##% Föderationsliste anhand des Signaturzertifikats gültig ist.
+    async def test_tampered_list_is_refused(self) -> None:
+        header, payload, signature = rawjwt.strip().split(".")
+        tampered = ".".join((header, payload[:-4] + "AAAA", signature))
+        self.inv_checker._fetch_federation_list.cache_clear()
+        with (
+            patch.object(
+                self.inv_checker,
+                "_raw_federation_list_fetch",
+                AsyncMock(return_value=tampered),
+            ),
+            pytest.raises(InvalidJWSSignature),
+        ):
+            await self.inv_checker._fetch_federation_list()
+
+        # Nothing of it was kept
+        assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
+
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25632
+    ##= type=test
+    ##% Der Messenger-Proxy MUSS zur Prüfung der Signatur der Föderationsliste das im
+    ##% Signatur-Header enthaltene Signaturzertifikat (öffentliche Schlüssel) und das
+    ##% X.509-Root-CA Zertifikat der TI verwenden.
     async def test_list_signed_outside_the_ti_is_refused(self) -> None:
         other_root = x509.load_der_x509_certificate(
             base64.b64decode(json.loads(raw_ca_list)[0]["cert"])

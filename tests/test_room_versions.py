@@ -109,6 +109,11 @@ class RoomVersionCreateRoomTest(FederatingModuleApiTestCase):
 
         return channel.json_body.get("replacement_room")
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26202
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS die Verwendung anderer Raumversionen als 9 und 10 beim
+    ##% Erstellen von Räumen verhindern, z. B. indem er entsprechende Requests an den
+    ##% Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
     @parameterized.expand([("public", True), ("private", False)])
     def test_create_room_fails(self, _label: str, is_public: bool) -> None:
         """
@@ -168,6 +173,11 @@ class RoomVersionCreateRoomTest(FederatingModuleApiTestCase):
             )
             assert room_id is not None
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-26203
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS Upgrades auf andere Raumversionen als 9 und 10
+    ##% verhindern, z. B. indem er entsprechende Requests an den Endpunkt
+    ##% /rooms/{roomId}/upgrade mit einer HTTP 400 Response ablehnt.
     @parameterized.expand([("public", True), ("private", False)])
     def test_room_version_fails_outside_of_allowed_limits(
         self, _label: str, is_public: bool

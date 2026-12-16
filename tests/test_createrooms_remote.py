@@ -83,6 +83,10 @@ class RemoteProModeCreateRoomTest(FederatingModuleApiTestCase):
                 room_id is not None
             ) is expect_creation, f"Creating {label} room from {self.pro_user_a} while inviting {remote_user}: {'denied' if expect_creation else 'allowed'}"
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25532-01
+    ##= type=test
+    ##% Der TI-M Fachdienst MUSS bei Einladung per /invite oder /createRoom die
+    ##% eingeladene MXID auf Föderationszugehörigkeit prüfen.
     @parameterized.expand([("public", True), ("private", False)])
     def test_any_user_to_non_fed_domain_create_room_fails(
         self, label: str, is_public: bool
@@ -203,6 +207,14 @@ class RemoteEpaModeCreateRoomTest(FederatingModuleApiTestCase):
         )
         return conf
 
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-25704
+    ##= type=test
+    ##% Der Messenger-Proxy des TI-M FD ePA MUSS im Rahmen der Server-Server Prüfungen
+    ##% Anfragen auf Invite-Events prüfen. Ist der Sender oder der Empfänger KEIN Akteur
+    ##% in der Rolle Versicherter, dann MUSS die Einladung vom TI-Messenger-Proxy
+    ##% weitergeleitet werden. Ein Akteur ist als Versicherter zu identifizieren, wenn
+    ##% die Domain seiner MXID über den Wert "true" im Feld "isInsurance" innerhalb der
+    ##% Föderationsliste verfügt.
     @parameterized.expand([("public", True), ("private", False)])
     def test_epa_to_pro_create_room(self, label: str, is_public: bool) -> None:
         """

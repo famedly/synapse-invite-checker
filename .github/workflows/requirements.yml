@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Famedly GmbH
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Requirements
+
+on:
+  push:
+    branches: ["main", "next"]
+  pull_request:
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Every requirement of gematik's TI-Messenger specifications is cited by code
+  # and a test, or listed in scripts/requirements/scope.toml.
+  requirements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cargo/bin/duvet
+          key: duvet-0.4.3-${{ runner.os }}
+      - run: command -v duvet || cargo install duvet --version 0.4.3 --locked
+      - run: python3 scripts/requirements/generate.py --check
+      - run: duvet report --ci
+      - run: python3 scripts/requirements/convert_test.py
+      - run: python3 scripts/requirements/gate_test.py
+      - run: python3 scripts/requirements/gate.py --ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: duvet-report
+          path: .duvet/reports/
+      - if: github.ref == 'refs/heads/next'
+        run: mkdir site && cp .duvet/reports/report.html site/index.html
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        if: github.ref == 'refs/heads/next'
+        with:
+          path: site
+
+  # The report behind the README's badges, from `next`: that is where the module is
+  # developed for the product versions the README names.
+  publish:
+    if: github.ref == 'refs/heads/next'
+    needs: requirements
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

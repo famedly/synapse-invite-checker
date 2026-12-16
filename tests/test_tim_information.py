@@ -26,6 +26,10 @@ class MessengerInfoTestCase(FederatingModuleApiTestCase):
         self.user_a = self.register_user("a", "password")
         self.access_token = self.login("a", "password")
 
+    ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25301
+    ##= type=test
+    ##% Server MÜSSEN Clients authentifizieren, bevor Ihnen - den Clients - Zugriff auf
+    ##% Ressourcen gewährt wird, die nicht frei zur Verfügung stehen.
     def test_no_access_token_is_denied(self) -> None:
         channel = self.make_request(
             method="GET",
@@ -108,6 +112,10 @@ class MessengerInformationSchemaTest(FederatingModuleApiTestCase):
             "GET", f"/tim-information{path}", access_token=token, shorthand=False
         )
 
+    ##= docs/requirements/gemSpec_TI-M_Pro.md#a-26445-01
+    ##= type=test
+    ##% Der Messenger-Proxy Pro SOLL eine Schnittstelle auf Basis von
+    ##% [api-messenger/src/openapi/TiMessengerInformation.yaml] implementieren.
     @parameterized.expand(
         [
             ("/",),

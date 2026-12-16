@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Famedly GmbH
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+[files]
+# gematik's German specifications and what is generated from them.
+extend-exclude = [".duvet/", "docs/requirements/", "scripts/requirements/generated/", "scripts/requirements/scope.toml"]
+
+[default]
+# Quotes from gematik's German specifications, cited next to the code. A
+# "corrected" quote no longer matches its requirement.
+extend-ignore-re = ["(?m)^\\s*##[=%].*$"]
+
+[default.extend-words]
+oder = "oder"   # German, in what scripts/requirements/convert.py writes
+titel = "titel" # German, the key convert.py writes

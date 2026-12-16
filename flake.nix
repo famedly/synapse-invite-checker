@@ -29,6 +29,14 @@
         #
         devShells.default = config.devShells.standards;
 
+        # gematik's requirements and what is generated from them are kept as
+        # scripts/requirements writes them.
+        treefmt.settings.global.excludes = [
+          "docs/requirements/*"
+          "scripts/requirements/generated/*"
+          ".duvet/*"
+        ];
+
         # Disable global .editorconfig settings.
         famedly.standards.editorconfig.enable = false;
 

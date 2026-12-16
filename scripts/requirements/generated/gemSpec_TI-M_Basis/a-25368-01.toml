@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25368-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS beim Anlegen eines Raumes mittels /createRoom sicherstellen, dass der Parameter invite mit maximal einer MXID befüllt ist und die Anfrage andernfalls mit HTTP 400 und dem Fehlercode M_FORBIDDEN ablehen.
+'''

@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-26290"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst ePA MUSS Requests zu den folgenden Endpunkten mit einer HTTP 403 Response ablehnen, sofern der anfragende Nutzer keine gemeinsamen Räume mit dem angefragten Nutzer hat:
+'''
+
+[[exception]]
+quote = '''
+Der TI-M Fachdienst ePA MUSS Requests zu den folgenden Endpunkten mit einer HTTP 403 Response ablehnen, sofern der anfragende Nutzer keine gemeinsamen Räume mit dem angefragten Nutzer hat:
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anmeldung; das Modul greift dort nicht ein."

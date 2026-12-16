@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25299"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Sämtliche Kommunikation zwischen Komponenten des TI-M Dienstes MUSS TLS-verschlüsselt erfolgen, sofern die Kommunikation die Grenzen einer virtuellen/physischen Maschine überschreitet.
+'''
+
+[[exception]]
+quote = '''
+Sämtliche Kommunikation zwischen Komponenten des TI-M Dienstes MUSS TLS-verschlüsselt erfolgen, sofern die Kommunikation die Grenzen einer virtuellen/physischen Maschine überschreitet.
+'''
+reason = "Sache des Deployments: welche Adressen das Modul anspricht und wo TLS endet, legt die Konfiguration fest."

@@ -1,0 +1,7 @@
+target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25532-01"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-M Fachdienst MUSS bei Einladung per /invite oder /createRoom die eingeladene MXID auf Föderationszugehörigkeit prüfen.
+'''

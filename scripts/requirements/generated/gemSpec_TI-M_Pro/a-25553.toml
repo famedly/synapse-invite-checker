@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_Pro.md#a-25553"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Wird ein Akteur durch einen Chatbot realisiert, MUSS folgende Bildungsregel für den Displaynamen auf dem Homeserver verwendet werden: <Name des Funktionsaccounts> (Chatbot).
+'''
+
+[[exception]]
+quote = '''
+Wird ein Akteur durch einen Chatbot realisiert, MUSS folgende Bildungsregel für den Displaynamen auf dem Homeserver verwendet werden: <Name des Funktionsaccounts> (Chatbot).
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anlage der Konten; das Modul greift dort nicht ein."

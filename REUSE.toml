@@ -5,3 +5,16 @@ SPDX-FileCopyrightText = "2026 Famedly GmbH"
 SPDX-License-Identifier = "AGPL-3.0-only"
 path = [".github/CODEOWNERS", ".gitignore", "CHANGELOG.md", "README.md"]
 precedence = "aggregate"
+
+# gematik's wording, quoted by scripts/requirements, and what is generated from it.
+[[annotations]]
+SPDX-FileCopyrightText = "gematik GmbH"
+SPDX-License-Identifier = "LicenseRef-gematik"
+path = ["docs/requirements/**", "scripts/requirements/generated/**", ".duvet/snapshot.txt"]
+precedence = "aggregate"
+
+[[annotations]]
+SPDX-FileCopyrightText = "2026 Famedly GmbH"
+SPDX-License-Identifier = "AGPL-3.0-only"
+path = ["scripts/requirements/README.md", "scripts/requirements/scope.toml", ".duvet/config.toml", ".duvet/.gitignore"]
+precedence = "aggregate"

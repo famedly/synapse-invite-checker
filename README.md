@@ -310,6 +310,21 @@ nix run .#filegen-activate
 
 Commit the resulting changes to `flake.lock` and the generated files together.
 
+## gematik compliance
+
+<!-- requirements:start -->
+
+| Product            | gematik's sheets                                                                                                                 | Specifications                                                                                                                                                                                                                   | Requirements                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **TI-M Pro 1.0.2** | [Fachdienst PTV 1.0.2-1](https://gemspec.gematik.de/docs/gemProdT/gemProdT_TI-M_FD_Pro/gemProdT_TI-M_FD_Pro_PTV_1.0.2-1_V1.0.0/) | [gemSpec_TI-M_Basis V1.2.0](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/gemSpec_TI-M_Basis_V1.2.0/), [gemSpec_TI-M_Pro V1.1.1](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Pro/gemSpec_TI-M_Pro_V1.1.1/) | [![21 implemented, 0 open](https://img.shields.io/badge/21_implemented-0_open-brightgreen)](https://famedly.github.io/synapse-invite-checker/) |
+| **TI-M ePA 1.1.2** | [Fachdienst PTV 1.1.2-0](https://gemspec.gematik.de/docs/gemProdT/gemProdT_TI-M_FD_ePA/gemProdT_TI-M_FD_ePA_PTV_1.1.2-0_V1.0.0/) | [gemSpec_TI-M_Basis V1.2.0](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/gemSpec_TI-M_Basis_V1.2.0/), [gemSpec_TI-M_ePA V1.2.0](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_ePA/gemSpec_TI-M_ePA_V1.2.0/) | [![23 implemented, 0 open](https://img.shields.io/badge/23_implemented-0_open-brightgreen)](https://famedly.github.io/synapse-invite-checker/) |
+
+<!-- requirements:end -->
+
+A sheet says which requirements of the specifications apply. Implemented means
+cited in code and test. The badges open the full report; requirements of both
+products are in it once. More in [Requirements](scripts/requirements/README.md).
+
 ## License
 
 `synapse-invite-checker` is distributed under the terms of the

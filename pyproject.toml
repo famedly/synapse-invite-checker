@@ -87,6 +87,8 @@ parallel = true
 exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
 
 [tool.ruff]
+# Kept like the scripts of famedly/tim-proxy they come from or are shared with.
+extend-exclude = ["scripts/requirements"]
 line-length = 88
 target-version = "py310"
 
@@ -113,7 +115,11 @@ install_types = true
 plugins = ["pydantic.mypy", "mypy_zope:plugin"]
 python_version = "3.11"
 
+[tool.black]
+extend-exclude = "scripts/requirements/"
+
 [tool.isort]
+extend_skip = ["scripts/requirements"]
 profile = "black"
 src_paths = ["synapse_invite_checker", "tests"]
 

@@ -1,0 +1,13 @@
+target = "docs/requirements/gemSpec_TI-M_ePA.md#a-25696"
+
+[[spec]]
+level = "MUST"
+quote = '''
+Der TI-Messenger Service für ePA MUSS für die Registrierung eines neuen Accounts und für das Login eines Akteurs in der Rolle Versicherter den OIDC authorization code flow mit pushed authorization requests am sektoralen IDP unterstützen.
+'''
+
+[[exception]]
+quote = '''
+Der TI-Messenger Service für ePA MUSS für die Registrierung eines neuen Accounts und für das Login eines Akteurs in der Rolle Versicherter den OIDC authorization code flow mit pushed authorization requests am sektoralen IDP unterstützen.
+'''
+reason = "Sache von Synapse selbst, seiner Konfiguration oder der Anmeldung; das Modul greift dort nicht ein."
