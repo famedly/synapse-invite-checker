@@ -140,6 +140,17 @@ class FederationAllowListClient(BaseHttpClient):
         self.agent = cast(IAgent, proxy_agent)
 
 
+def _bool(
+    section: Mapping[str, Any], key: str, default: bool, prefix: str = ""
+) -> bool:
+    """A setting that is true or false: a quoted "false" would count as true"""
+    value = section.get(key, default)
+    if not isinstance(value, bool):
+        msg = f"`{prefix}{key}` must be a boolean"
+        raise ConfigError(msg)
+    return value
+
+
 def _wrap_callback(func, name: str, error_msg: str):
     """Wrap a callback to ensure unexpected exceptions are logged"""
 
@@ -286,8 +297,8 @@ class InviteChecker:
             "federation_list_client_cert", ""
         )
         _config.federation_list_url = config.get("federation_list_url", "")
-        _config.federation_list_require_mtls = config.get(
-            "federation_list_require_mtls", _config.federation_list_require_mtls
+        _config.federation_list_require_mtls = _bool(
+            config, "federation_list_require_mtls", _config.federation_list_require_mtls
         )
         _config.federation_list_token_path = config.get(
             "federation_list_token_path", ""
@@ -315,11 +326,6 @@ class InviteChecker:
         ):
             msg = "Federation list config requires an mtls (PEM) cert for https connections when mTLS is required"
             raise Exception(msg)
-
-        # Validate federation_list_require_mtls is a boolean
-        if not isinstance(_config.federation_list_require_mtls, bool):
-            msg = "`federation_list_require_mtls` must be a boolean"
-            raise ConfigError(msg)
 
         # Check that the configuration is defined. This allows a grace period for
         # migration. For now, just issue a warning in the logs. The default of 'pro'
@@ -369,17 +375,11 @@ class InviteChecker:
             msg = "`insured_only_room_scan` should be configured as a dictionary"
             raise ConfigError(msg)
 
-        enable_insured_room_scan = insured_room_scan_section.get(
-            "enabled", _config.tim_type == TimType.EPA
+        # It never runs in PRO mode
+        _config.insured_room_scan_options.enabled = (
+            _bool(insured_room_scan_section, "enabled", True, "insured_only_room_scan.")
+            and _config.tim_type == TimType.EPA
         )
-        if not isinstance(enable_insured_room_scan, bool):
-            msg = "`insured_only_room_scan.enabled` must be a boolean"
-            raise ConfigError(msg)
-        # But also prevent it running in PRO mode completely
-        enable_insured_room_scan = (
-            False if _config.tim_type == TimType.PRO else enable_insured_room_scan
-        )
-        _config.insured_room_scan_options.enabled = enable_insured_room_scan
 
         epa_room_grace_period = Config.parse_duration(
             insured_room_scan_section.get("grace_period", "1w")
@@ -401,60 +401,28 @@ class InviteChecker:
             msg = "`state_only_room_purge` should be formatted as a dictionary"
             raise ConfigError(msg)
 
-        enable_state_only_room_purge = state_only_room_purge_section.get(
-            "enabled", True
+        _config.state_only_room_purge_options.enabled = _bool(
+            state_only_room_purge_section, "enabled", True, "state_only_room_purge."
         )
-        if not isinstance(enable_state_only_room_purge, bool):
-            msg = "`state_only_room_purge.enabled` must be a boolean"
-            raise ConfigError(msg)
-        _config.state_only_room_purge_options.enabled = enable_state_only_room_purge
         _config.state_only_room_purge_options.grace_period_ms = Config.parse_duration(
             state_only_room_purge_section.get("grace_period", "14d")
         )
 
         # Event checking section
-        _override_public_room_federation = config.get(
-            "override_public_room_federation", _config.override_public_room_federation
-        )
-        if not isinstance(_override_public_room_federation, bool):
-            msg = "`override_public_room_federation` must be a boolean"
-            raise ConfigError(msg)
-        _config.override_public_room_federation = _override_public_room_federation
-
-        _prohibit_world_readable_rooms = config.get(
-            "prohibit_world_readable_rooms", _config.prohibit_world_readable_rooms
-        )
-        if not isinstance(_prohibit_world_readable_rooms, bool):
-            msg = "`prohibit_world_readable_rooms` must be a boolean"
-            raise ConfigError(msg)
-        _config.prohibit_world_readable_rooms = _prohibit_world_readable_rooms
-
-        _block_invites_into_dms = config.get(
-            "block_invites_into_dms", _config.block_invites_into_dms
-        )
-        if not isinstance(_block_invites_into_dms, bool):
-            msg = "`block_invites_into_dms` must be a boolean"
-            raise ConfigError(msg)
-        _config.block_invites_into_dms = _block_invites_into_dms
-
-        _limit_reactions = config.get("limit_reactions", _config.limit_reactions)
-        if not isinstance(_limit_reactions, bool):
-            msg = "`limit_reactions` must be a boolean"
-            raise ConfigError(msg)
-        _config.limit_reactions = _limit_reactions
+        # Their defaults are those of InviteCheckerConfig
+        for key in (
+            "override_public_room_federation",
+            "prohibit_world_readable_rooms",
+            "block_invites_into_dms",
+            "limit_reactions",
+            "disable_epa_communication",
+        ):
+            setattr(_config, key, _bool(config, key, getattr(_config, key)))
 
         _redaction_max_age = Config.parse_duration(
             config.get("redaction_max_age", "24h")
         )
         _config.redaction_max_age_ms = _redaction_max_age
-
-        _disable_epa_communication = config.get(
-            "disable_epa_communication", _config.disable_epa_communication
-        )
-        if not isinstance(_disable_epa_communication, bool):
-            msg = "`disable_epa_communication` must be a boolean"
-            raise ConfigError(msg)
-        _config.disable_epa_communication = _disable_epa_communication
 
         return _config
 
