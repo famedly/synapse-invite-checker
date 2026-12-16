@@ -49,12 +49,10 @@ class MessengerIsInsuranceResource(RestServlet):
     def __init__(
         self,
         api: ModuleApi,
-        config: InviteCheckerConfig,
         is_insurance_cb: Callable[[str], Awaitable[bool]],
     ):
         super().__init__()
         self.api = api
-        self.config = config
         self.is_insurance_cb = is_insurance_cb
 
         self.PATTERNS = tim_info_patterns("/v1/server/isInsurance$")
@@ -72,12 +70,10 @@ class MessengerFindByIkResource(RestServlet):
     def __init__(
         self,
         api: ModuleApi,
-        config: InviteCheckerConfig,
         fed_list_cb: Callable[..., Awaitable[FederationList]],
     ):
         super().__init__()
         self.api = api
-        self.config = config
         self.fed_list_cb = fed_list_cb
 
         self.PATTERNS = tim_info_patterns("/v1/server/findByIk$")

@@ -184,9 +184,6 @@ class FederationAllowListClient(BaseHttpClient):
         self.agent = cast(IAgent, proxy_agent)
 
 
-BASE_API_PREFIX = "/_synapse/client/com.famedly/tim"
-
-
 def _wrap_callback(func, name: str, error_msg: str):
     """Wrap a callback to ensure unexpected exceptions are logged"""
 
@@ -288,22 +285,20 @@ class InviteChecker:
             # The TiMessengerInformation API resource
             self.resource = JsonResource(api._hs)
             MessengerInfoResource(self.api, self.config).register(self.resource)
-            MessengerIsInsuranceResource(
-                self.api, self.config, self.is_domain_insurance
-            ).register(self.resource)
-            MessengerFindByIkResource(
-                self.api, self.config, self._fetch_federation_list
-            ).register(self.resource)
+            MessengerIsInsuranceResource(self.api, self.is_domain_insurance).register(
+                self.resource
+            )
+            MessengerFindByIkResource(self.api, self._fetch_federation_list).register(
+                self.resource
+            )
             self.api.register_web_resource(INFO_API_PREFIX, self.resource)
 
         self.api._clock.call_when_running(self.after_startup)
 
-        logger.info("Module initialized at %s", BASE_API_PREFIX)
+        logger.info("Module initialized")
 
     @staticmethod
     def parse_config(config: dict[str, Any]) -> InviteCheckerConfig:
-        logger.error("PARSE CONFIG")
-
         _default_permissions = config.get("default_permissions", {})
         # The default for permissions when not declared in the configuration as a
         # template is now part of the PermissionConfig class. If you need to change a
