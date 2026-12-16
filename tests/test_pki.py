@@ -386,8 +386,14 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
 
     async def test_roots_unavailable(self) -> None:
         """The roots known so far are enough, and the next fetch asks again"""
-        self.roots_fetch.side_effect = ConnectionError
-        await self.inv_checker._fetch_federation_list()
-        self.inv_checker._federation_list = None
-        await self.inv_checker._fetch_federation_list()
-        assert self.roots_fetch.call_count == 2
+        # Not there, and not what it should be
+        for side_effect, entries in ((ConnectionError, []), (None, [None])):
+            self.roots_fetch.reset_mock()
+            self.roots_fetch.configure_mock(
+                side_effect=side_effect, return_value=entries
+            )
+            self.inv_checker._federation_list = None
+            await self.inv_checker._fetch_federation_list()
+            self.inv_checker._federation_list = None
+            await self.inv_checker._fetch_federation_list()
+            assert self.roots_fetch.call_count == 2

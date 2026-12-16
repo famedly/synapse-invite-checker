@@ -536,11 +536,11 @@ class InviteChecker:
             return
         try:
             entries = await self._raw_gematik_root_ca_fetch()
+            self.trusted_roots = pki.import_roots(self.trusted_roots, entries)
         except Exception as e:  # noqa: BLE001
             # The roots known so far still verify, the next fetch tries again
             logger.warning("Could not check for new TI root certificates: %r", e)
             return
-        self.trusted_roots = pki.import_roots(self.trusted_roots, entries)
         self.roots_checked_ts = now
 
     ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25635
