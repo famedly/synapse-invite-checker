@@ -9,8 +9,8 @@ def invite_checker_pattern(root_prefix: str, path_regex: str):
     root = root_prefix.removesuffix("/")
     raw_regex = f"^{root}/{path}"
 
-    # we need to strip the /$, otherwise we can't register for the root of the prefix in a handler...
+    # The root of the prefix answers with and without the slash gematik's schema has
     if raw_regex.endswith("/$"):
-        raw_regex = raw_regex.replace("/$", "$")
+        raw_regex = raw_regex.removesuffix("/$") + "/?$"
 
     return [re.compile(raw_regex)]

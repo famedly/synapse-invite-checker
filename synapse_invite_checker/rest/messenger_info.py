@@ -1,10 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Famedly GmbH
 #
 # SPDX-License-Identifier: AGPL-3.0-only
+import functools
 import re
 from collections.abc import Awaitable, Callable
 from http import HTTPStatus
 
+from synapse.api.auth.base import BaseAuth
+from synapse.api.errors import SynapseError
 from synapse.http.servlet import RestServlet, parse_string
 from synapse.http.site import SynapseRequest
 from synapse.module_api import ModuleApi, errors
@@ -25,6 +28,36 @@ def tim_info_patterns(path_regex: str) -> list[re.Pattern]:
     return invite_checker_pattern(INFO_API_PREFIX, path_regex)
 
 
+async def authenticate(api: ModuleApi, request: SynapseRequest) -> None:
+    """
+    Accept the Matrix OpenID token gematik's schema asks for, and the access token the
+    Famedly app sends. This only verifies that the requester is one of our users.
+    """
+    token = BaseAuth.get_access_token_from_request(request)
+    user_id = await api._store.get_user_id_for_open_id_token(
+        token, api._hs.get_clock().time_msec()
+    )
+    if user_id is None:
+        await api.get_user_by_req(request)
+
+
+def _gematik_errors(on_get):
+    """Name an error like gematik's schema does, next to the names Matrix uses"""
+
+    @functools.wraps(on_get)
+    async def wrapper(self, request: SynapseRequest) -> tuple[int, JsonDict]:
+        try:
+            return await on_get(self, request)
+        except SynapseError as e:
+            return e.code, {
+                **e.error_dict(None),
+                "errorCode": e.errcode,
+                "errorMessage": e.msg,
+            }
+
+    return wrapper
+
+
 class MessengerInfoResource(RestServlet):
     def __init__(self, api: ModuleApi, config: InviteCheckerConfig):
         super().__init__()
@@ -34,9 +67,9 @@ class MessengerInfoResource(RestServlet):
 
         self.PATTERNS = tim_info_patterns("/$")
 
+    @_gematik_errors
     async def on_GET(self, request: SynapseRequest) -> tuple[int, JsonDict]:
-        # This is just to verify the requester is actually authorized
-        await self.api.get_user_by_req(request)
+        await authenticate(self.api, request)
         return HTTPStatus.OK, {
             "title": self.config.title,
             "description": self.config.description,
@@ -57,8 +90,9 @@ class MessengerIsInsuranceResource(RestServlet):
 
         self.PATTERNS = tim_info_patterns("/v1/server/isInsurance$")
 
+    @_gematik_errors
     async def on_GET(self, request: SynapseRequest) -> tuple[int, JsonDict]:
-        await self.api.get_user_by_req(request)
+        await authenticate(self.api, request)
         server_name = parse_string(request, "serverName", required=True)
         is_insurance = await self.is_insurance_cb(server_name)
         return HTTPStatus.OK, {
@@ -78,17 +112,17 @@ class MessengerFindByIkResource(RestServlet):
 
         self.PATTERNS = tim_info_patterns("/v1/server/findByIk$")
 
+    @_gematik_errors
     async def on_GET(self, request: SynapseRequest) -> tuple[int, JsonDict]:
-        await self.api.get_user_by_req(request)
+        await authenticate(self.api, request)
 
         ik_num = parse_string(request, "ikNumber", required=True)
         fed_list = await self.fed_list_cb()
         server_name = fed_list.get_domain_from_ik(ik_num)
         if server_name is None:
-            return HTTPStatus.NOT_FOUND, {
-                "errcode": errors.Codes.NOT_FOUND,
-                "error": "ikNumber was not found",
-            }
+            raise SynapseError(
+                HTTPStatus.NOT_FOUND, "ikNumber was not found", errors.Codes.NOT_FOUND
+            )
         return HTTPStatus.OK, {
             "serverName": server_name,
         }

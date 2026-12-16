@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 from http import HTTPStatus
+from typing import ClassVar
 
+from parameterized import parameterized
+from synapse.rest.client import openid
 from synapse.server import HomeServer
 from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
@@ -14,6 +17,7 @@ from tests.base import (
     TEST_TRUST_ANCHOR,
     FederatingModuleApiTestCase,
 )
+from tests.server import FakeChannel
 
 
 class MessengerInfoTestCase(FederatingModuleApiTestCase):
@@ -84,6 +88,65 @@ class MessengerInfoTestCase(FederatingModuleApiTestCase):
         assert channel.json_body["description"] == "def"
         assert channel.json_body["contact"] == "ghi"
         assert channel.json_body["version"], "Version returned"
+
+
+class MessengerInformationSchemaTest(FederatingModuleApiTestCase):
+    """What gematik's TiMessengerInformation.yaml says about tokens and errors"""
+
+    servlets: ClassVar[list] = [
+        *FederatingModuleApiTestCase.servlets,
+        openid.register_servlets,
+    ]
+
+    def prepare(self, reactor: MemoryReactor, clock: Clock, homeserver: HomeServer):
+        super().prepare(reactor, clock, homeserver)
+        self.user_a = self.register_user("a", "password")
+        self.access_token = self.login("a", "password")
+
+    def get(self, path: str, token: str | None) -> FakeChannel:
+        return self.make_request(
+            "GET", f"/tim-information{path}", access_token=token, shorthand=False
+        )
+
+    @parameterized.expand(
+        [
+            ("/",),
+            ("/v1/server/isInsurance?serverName=cirosec.de",),
+            ("/v1/server/findByIk?ikNumber=1",),
+        ]
+    )
+    def test_openid_token(self, path: str) -> None:
+        channel = self.make_request(
+            "POST",
+            f"/user/{self.user_a}/openid/request_token",
+            {},
+            access_token=self.access_token,
+        )
+        openid_token = channel.json_body["access_token"]
+
+        with_access_token = self.get(path, self.access_token)
+        with_openid_token = self.get(path, openid_token)
+        assert with_openid_token.code != HTTPStatus.UNAUTHORIZED
+        assert with_openid_token.code == with_access_token.code
+        assert with_openid_token.json_body == with_access_token.json_body
+
+        self.reactor.advance(channel.json_body["expires_in"] + 1)
+        assert self.get(path, openid_token).code == HTTPStatus.UNAUTHORIZED
+        assert self.get(path, "unknown").code == HTTPStatus.UNAUTHORIZED
+
+    @parameterized.expand(
+        [
+            ("/v1/server/isInsurance", True, HTTPStatus.BAD_REQUEST),
+            ("/v1/server/findByIk?ikNumber=1", True, HTTPStatus.NOT_FOUND),
+            ("/", False, HTTPStatus.UNAUTHORIZED),
+        ]
+    )
+    def test_errors(self, path: str, authenticated: bool, code: int) -> None:
+        channel = self.get(path, self.access_token if authenticated else None)
+        assert channel.code == code, channel.result
+        body = channel.json_body
+        assert body["errorCode"] == body["errcode"]
+        assert body["errorMessage"] == body["error"]
 
 
 class MessengerIsInsuranceResourceTest(FederatingModuleApiTestCase):
