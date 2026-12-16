@@ -118,22 +118,8 @@ class MtlsPolicy:
 
         self.url = urlparse(config.federation_list_url)
 
-        # Handle different cases based on URL scheme and mTLS requirements
-        client_cert = None
-        if config.federation_list_client_cert:
-            # If a certificate is provided, always use it
-            with open(config.federation_list_client_cert) as file:
-                content = file.read()
-
-            client_cert = PrivateCertificate.loadPEM(content)
-        elif self.url.scheme == "https" and config.federation_list_require_mtls:
-            # HTTPS with required mTLS but no certificate
-            msg = "No mtls cert and scheme is https with mTLS required"
-            raise Exception(msg)
-        elif self.url.scheme not in ("http", "https"):
-            # Neither HTTP nor HTTPS
-            msg = "URL scheme must be either http or https"
-            raise Exception(msg)
+        with open(config.federation_list_client_cert) as file:
+            client_cert = PrivateCertificate.loadPEM(file.read())
 
         self.options = optionsForClientTLS(
             self.url.hostname, platformTrust(), clientCertificate=client_cert
@@ -158,16 +144,15 @@ class MtlsPolicy:
 
 
 class FederationAllowListClient(BaseHttpClient):
-    """Custom http client since we need to pass a custom agent to enable mtls"""
+    """
+    Custom http client since we need to pass a custom agent to enable mtls. It bypasses
+    the proxy: one that terminates TLS could not present the client certificate.
+    """
 
     def __init__(
         self,
         hs: HomeServer,
         config: InviteCheckerConfig,
-        # We currently assume the configured endpoint is always trustworthy and bypass the proxy
-        # ip_allowlist: Optional[IPSet] = None,
-        # ip_blocklist: Optional[IPSet] = None,
-        # use_proxy: bool = False,
     ):
         super().__init__(hs)
 
@@ -220,7 +205,12 @@ class InviteChecker:
             self.api._hs.config.server.server_name
         )
 
-        self.federation_list_client = FederationAllowListClient(api._hs, self.config)
+        # Without a client certificate the list takes the way of every other request
+        self.federation_list_client = (
+            FederationAllowListClient(api._hs, self.config)
+            if self.config.federation_list_client_cert
+            else api._hs.get_proxied_http_client()
+        )
 
         self.api.register_spam_checker_callbacks(
             user_may_invite=_wrap_callback(
@@ -323,6 +313,10 @@ class InviteChecker:
         if not _config.federation_list_url or not _config.gematik_ca_baseurl:
             msg = "Incomplete federation list config"
             raise Exception(msg)
+
+        if urlparse(_config.federation_list_url).scheme not in ("http", "https"):
+            msg = "`federation_list_url` must be an http or https URL"
+            raise ConfigError(msg)
 
         if (
             _config.federation_list_url.startswith("https")

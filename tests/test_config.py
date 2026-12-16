@@ -271,26 +271,10 @@ class ConfigParsingTestCase(TestCase):
             InviteChecker.parse_config(test_config)
 
     def test_invalid_url_scheme_raises(self) -> None:
-        """
-        Test that using an invalid URL scheme (neither http nor https) raises an exception
-        when creating an MtlsPolicy
-        """
-        from synapse_invite_checker.config import InviteCheckerConfig
-        from synapse_invite_checker.invite_checker import MtlsPolicy
-
-        # Create a config with an invalid URL scheme
-        config = InviteCheckerConfig(DefaultPermissionConfig())
-        config.federation_list_url = "ftp://localhost:8080"
-        with pytest.raises(Exception, match="URL scheme must be either http or https"):
-            MtlsPolicy(config)
-
-        config.federation_list_url = "ws://localhost:8080"
-        with pytest.raises(Exception, match="URL scheme must be either http or https"):
-            MtlsPolicy(config)
-
-        config.federation_list_url = "file:///etc/passwd"
-        with pytest.raises(Exception, match="URL scheme must be either http or https"):
-            MtlsPolicy(config)
+        """The federation list comes over http or https, nothing else"""
+        for url in ("ftp://localhost:8080", "ws://localhost", "file:///etc/passwd"):
+            with pytest.raises(ConfigError, match="must be an http or https URL"):
+                InviteChecker.parse_config({**self.config, "federation_list_url": url})
 
     def test_mtls_policy_creator_for_netloc_bytes_hostname(self) -> None:
         """
@@ -302,8 +286,7 @@ class ConfigParsingTestCase(TestCase):
         # Create a config with valid URL
         config = InviteCheckerConfig(DefaultPermissionConfig())
         config.federation_list_url = "https://example.com:8443"
-        config.federation_list_client_cert = ""
-        config.federation_list_require_mtls = False
+        config.federation_list_client_cert = TEST_CLIENT_CERT
 
         policy = MtlsPolicy(config)
 

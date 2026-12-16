@@ -15,6 +15,7 @@ from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
 
 from synapse_invite_checker import InviteChecker
+from synapse_invite_checker.invite_checker import FederationAllowListClient
 from synapse_invite_checker.types import FederationDomain, FederationList
 from tests.base import FederatingModuleApiTestCase, rawjwt
 from tests.test_utils import DOMAIN_IN_LIST
@@ -385,3 +386,27 @@ class FederationListNoTokenTest(FederatingModuleApiTestCase):
 
         get_raw.assert_called_once()
         assert get_raw.call_args.kwargs.get("headers") is None
+
+
+class FederationListClientTest(FederatingModuleApiTestCase):
+    async def test_a_client_certificate_goes_directly_to_the_source(self) -> None:
+        """A proxy that terminates TLS could not present it"""
+        assert isinstance(
+            self.inv_checker.federation_list_client, FederationAllowListClient
+        )
+
+
+class FederationListProxiedClientTest(FederatingModuleApiTestCase):
+    """Without one, the list takes the way of every other request of Synapse"""
+
+    def default_config(self) -> dict[str, Any]:
+        conf = super().default_config()
+        module_config = conf["modules"][0]["config"]
+        del module_config["federation_list_client_cert"]
+        module_config["federation_list_require_mtls"] = False
+        return conf
+
+    async def test_goes_through_the_proxy(self) -> None:
+        assert (
+            self.inv_checker.federation_list_client is self.hs.get_proxied_http_client()
+        )
