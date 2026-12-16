@@ -3,7 +3,16 @@ version = 1
 [[annotations]]
 SPDX-FileCopyrightText = "2026 Famedly GmbH"
 SPDX-License-Identifier = "AGPL-3.0-only"
-path = [".github/CODEOWNERS", ".gitignore", "CHANGELOG.md", "README.md"]
+path = [
+  ".github/CODEOWNERS",
+  ".gitignore",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "README.md",
+  "docs/*.md",
+  "docs/diagrams/README.md",
+  "docs/images/*",
+]
 precedence = "aggregate"
 
 # gematik's wording, quoted by scripts/requirements, and what is generated from it.

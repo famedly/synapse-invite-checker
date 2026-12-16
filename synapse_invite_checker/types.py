@@ -27,7 +27,7 @@ class PermissionConfig(BaseModel):
     )
 
     # This is where we will set the default permission setting now. This only is used
-    # when the template is not produced in the configuration, per README.md
+    # when the template is not produced in the configuration, per docs/configuration.md
     defaultSetting: PermissionDefaultSetting = PermissionDefaultSetting.ALLOW_ALL
     # If either of these two exist, they should contain a dict with the key as the
     # exception and then an empty dict inside "for future expansion"
