@@ -9,7 +9,6 @@ from synapse.server import HomeServer
 from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
 
-from synapse_invite_checker.types import TimVersion
 from tests.base import FederatingModuleApiTestCase
 
 logger = logging.getLogger(__name__)
@@ -47,10 +46,8 @@ def _redact_event_helper(
 )
 class RedactionTimeLimitTestCase(FederatingModuleApiTestCase):
     """
-    Test that redactions of events older than 24 hours are rejected in TIM version 1.2.
+    Test that redactions of events older than 24 hours are rejected.
     """
-
-    TIM_VERSION = TimVersion.V1_2
 
     def prepare(self, reactor: MemoryReactor, clock: Clock, homeserver: HomeServer):
         super().prepare(reactor, clock, homeserver)
@@ -124,58 +121,5 @@ class RedactionTimeLimitTestCase(FederatingModuleApiTestCase):
             room_id,
             event_id,
             self.map_user_id_to_token[self.admin_user],
-            expect_code=HTTPStatus.OK,
-        )
-
-
-@parameterized_class(
-    ("DEFAULT_ROOM_VERSION",),
-    [
-        ("9",),
-        ("10",),
-        ("11",),
-        ("12",),
-    ],
-)
-class RedactionTimeLimitV1_1TestCase(FederatingModuleApiTestCase):
-    """
-    Test that redactions are NOT restricted by time in TIM version 1.1.
-    """
-
-    TIM_VERSION = TimVersion.V1_1
-
-    def prepare(self, reactor: MemoryReactor, clock: Clock, homeserver: HomeServer):
-        super().prepare(reactor, clock, homeserver)
-        self.user_a = self.register_user("a", "password")
-        self.login("a", "password")
-
-    def _redact_event(
-        self, room_id: str, event_id: str, tok: str, expect_code: int = HTTPStatus.OK
-    ) -> dict:
-        return _redact_event_helper(
-            self.make_request,
-            room_id,
-            event_id,
-            tok,
-            expect_code=expect_code,
-        )
-
-    def test_redaction_after_24h_allowed_in_v1_1(self) -> None:
-        room_id = self.create_local_room(self.user_a, is_public=False)
-        assert room_id is not None
-
-        body = self.helper.send(
-            room_id, "message", tok=self.map_user_id_to_token[self.user_a]
-        )
-        event_id = body["event_id"]
-
-        # Advance time past 24 hours
-        self.reactor.advance(TWENTY_FOUR_HOURS_IN_SECONDS + 1)
-
-        # Redact after 24h should succeed
-        self._redact_event(
-            room_id,
-            event_id,
-            self.map_user_id_to_token[self.user_a],
             expect_code=HTTPStatus.OK,
         )

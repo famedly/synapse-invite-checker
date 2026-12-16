@@ -23,7 +23,6 @@ from OpenSSL.crypto import (
 )
 from synapse.api.constants import (
     AccountDataTypes,
-    Direction,
     EventContentFields,
     EventTypes,
     HistoryVisibility,
@@ -32,7 +31,6 @@ from synapse.api.constants import (
     RoomCreationPreset,
 )
 from synapse.api.errors import SynapseError
-from synapse.api.filtering import Filter
 from synapse.api.room_versions import RoomVersion
 from synapse.config import ConfigError
 from synapse.config._base import Config
@@ -74,7 +72,6 @@ from synapse_invite_checker.types import (
     EpaRoomTimestampResults,
     FederationList,
     TimType,
-    TimVersion,
 )
 
 logger = logging.getLogger(__name__)
@@ -359,16 +356,6 @@ class InviteChecker:
             msg = "`tim-type` setting is not a recognized value. Please fix."
             raise ConfigError(msg)
 
-        _tim_version = config.get("tim_version", "1.1")
-        if not isinstance(_tim_version, str):
-            raise ConfigError("`tim_version` must be a string.")
-        normalized_tim_version = _tim_version.strip()
-        try:
-            _config.tim_version = TimVersion(normalized_tim_version)
-        except ValueError:
-            allowed_versions = ", ".join(repr(v.value) for v in TimVersion)
-            raise ConfigError(f"`tim_version` must be one of: {allowed_versions}.")
-
         _allowed_room_versions = config.get("allowed_room_versions", ["9", "10"])
         if not _allowed_room_versions or not isinstance(_allowed_room_versions, list):
             msg = "Allowed room versions must be formatted as a list."
@@ -396,15 +383,8 @@ class InviteChecker:
             msg = "`insured_only_room_scan` should be configured as a dictionary"
             raise ConfigError(msg)
 
-        # Defaults to true if in ePA mode and TIM version is 1.1
-        # Defaults to false if TIM version is 1.2 or higher
         enable_insured_room_scan = insured_room_scan_section.get(
-            "enabled",
-            (
-                _config.tim_type == TimType.EPA
-                if _config.tim_version < TimVersion.V1_2
-                else False
-            ),
+            "enabled", _config.tim_type == TimType.EPA
         )
         if not isinstance(enable_insured_room_scan, bool):
             msg = "`insured_only_room_scan.enabled` must be a boolean"
@@ -430,52 +410,17 @@ class InviteChecker:
             epa_room_invites_grace_period
         )
 
-        # TIM 1.1 section
-        inactive_room_scan_section = config.get("inactive_room_scan", {})
-        if not isinstance(inactive_room_scan_section, dict):
-            msg = "`inactive_room_scan` should be formatted as a dictionary"
-            raise ConfigError(msg)
-
-        enable_inactive_room_scan = inactive_room_scan_section.get(
-            "enabled", _config.tim_version == TimVersion.V1_1
-        )
-        if enable_inactive_room_scan and _config.tim_version > TimVersion.V1_1:
-            logger.warning(
-                "Found `inactive_room_scan` enabled for TIM version newer than v1.1. This configuration will be disabled"
-            )
-            enable_inactive_room_scan = False
-
-        _config.inactive_room_scan_options.enabled = enable_inactive_room_scan
-
-        # "26w" calculates as 6 months
-        inactive_room_scan_grace_period = Config.parse_duration(
-            inactive_room_scan_section.get("grace_period", "26w")
-        )
-        _config.inactive_room_scan_options.grace_period_ms = (
-            inactive_room_scan_grace_period
-        )
-
-        # TIM 1.2 section
         state_only_room_purge_section = config.get("state_only_room_purge", {})
         if not isinstance(state_only_room_purge_section, dict):
             msg = "`state_only_room_purge` should be formatted as a dictionary"
             raise ConfigError(msg)
 
-        enable_state_only_room_purges = state_only_room_purge_section.get(
-            "enabled", _config.tim_version >= TimVersion.V1_2
+        enable_state_only_room_purge = state_only_room_purge_section.get(
+            "enabled", True
         )
-        if enable_state_only_room_purges and _config.tim_version < TimVersion.V1_2:
-            logger.warning(
-                "Found `state_only_room_purge` enabled for TIM version older than v1.2. This configuration will be disabled"
-            )
-            enable_state_only_room_purges = False
-
-        state_only_room_purge_grace_period = Config.parse_duration(
+        _config.state_only_room_purge_options.enabled = enable_state_only_room_purge
+        _config.state_only_room_purge_options.grace_period_ms = Config.parse_duration(
             state_only_room_purge_section.get("grace_period", "6w")
-        )
-        _config.state_only_room_purge_options.enabled = enable_state_only_room_purges
-        _config.state_only_room_purge_options.grace_period_ms = (
-            state_only_room_purge_grace_period
         )
 
         # Event checking section
@@ -841,13 +786,8 @@ class InviteChecker:
                         errors.Codes.BAD_JSON,
                     )
 
-            # In TIM version 1.2+, reject redactions of events older than the configured
-            # maximum age (server admins are exempt)
-            if (
-                self.config.tim_version >= TimVersion.V1_2
-                and event.type == EventTypes.Redaction
-                and event.redacts is not None
-            ):
+            # Server admins are exempt
+            if event.type == EventTypes.Redaction and event.redacts is not None:
                 redacted_event = await self.api._store.get_event(
                     event.redacts, allow_none=False
                 )
@@ -908,19 +848,14 @@ class InviteChecker:
                 )
 
         # Forbid "m.room.history_visibility" of "world_readable" when the room is capable of federation,
-        # configured via `prohibit_world_readable_rooms`, or always for EPA servers on TIM >= 1.2.
+        # configured via `prohibit_world_readable_rooms`, or always for EPA servers.
         elif (
             event.type == EventTypes.RoomHistoryVisibility
             and event.content["history_visibility"] == HistoryVisibility.WORLD_READABLE
             and (
-                (
-                    self.config.prohibit_world_readable_rooms
-                    or is_room_federate_capable(context)
-                )
-                or (
-                    self.config.tim_type == TimType.EPA
-                    and self.config.tim_version >= TimVersion.V1_2
-                )
+                self.config.prohibit_world_readable_rooms
+                or is_room_federate_capable(context)
+                or self.config.tim_type == TimType.EPA
             )
         ):
             raise SynapseError(
@@ -1014,11 +949,9 @@ class InviteChecker:
             if history_visibility_event.get("content", {}).get(
                 "history_visibility"
             ) == HistoryVisibility.WORLD_READABLE and (
-                (can_federate or self.config.prohibit_world_readable_rooms)
-                or (
-                    self.config.tim_type == TimType.EPA
-                    and self.config.tim_version >= TimVersion.V1_2
-                )
+                can_federate
+                or self.config.prohibit_world_readable_rooms
+                or self.config.tim_type == TimType.EPA
             ):
                 raise SynapseError(
                     400,
@@ -1263,53 +1196,12 @@ class InviteChecker:
             create_event_ts,
         )
 
-    @measure_func("get_timestamp_of_last_eligible_activity_in_room_v1_1")
-    async def get_timestamp_of_last_eligible_activity_in_room_v1_1(
+    @measure_func("get_timestamp_of_last_eligible_activity_in_room")
+    async def get_timestamp_of_last_eligible_activity_in_room(
         self, room_id: str
     ) -> int | None:
         """
-        A two-staged approach to finding the last activity in a room.
-        First, search a room for the last message(either encrypted or plaintext) or
-        creation event timestamp in that room(which ever is found to be most recent).
-        This approach works best for local only rooms or rooms that were initialized
-        locally.
-
-        Second, if none of those were found, it's likely this room is from a remote
-        server and it's events are still outliers. Try to find membership events that
-        do not have a matching state_key and sender, as these are most likely invite
-        events. The possibility of them being a kick or ban is there, but unlikely as
-        the previous stage would have caught the creation event instead
-
-        Returns None when no events were found for a room
-        """
-        # Including a type doesn't guarantee that at least one of each is present in the result
-        filter_json = {
-            "types": [EventTypes.Message, EventTypes.Encrypted, EventTypes.Create]
-        }
-        events = await self._get_filtered_events_from_pagination(room_id, filter_json)
-
-        collected_timestamps = {event_base.origin_server_ts for event_base in events}
-        if collected_timestamps:
-            return max(collected_timestamps)
-
-        # So, maybe this is a remote invite situation. The pagination handler does not
-        # pick up outliers and out-of-band memberships until they have been de-outliered
-        # such as through backfill. Retrieve these manually. As an additional note: the
-        # get_current_state() used in
-        # get_timestamp_from_eligible_events_for_epa_room_purge() also does not appear
-        # to get outlier events, neither did the partial_state variant.
-
-        # This will either have the timestamp or be None if none was found
-        return await self._last_explicit_membership_ts_in_room(room_id)
-
-    @measure_func("get_timestamp_of_last_eligible_activity_in_room_v1_2")
-    async def get_timestamp_of_last_eligible_activity_in_room_v1_2(
-        self, room_id: str
-    ) -> int | None:
-        """
-        TIM version 1.2 introduces a different criteria for determining what a
-        purge-able room is. If a room contains only state events then it is eligible for
-        purge.
+        A room that contains only state events is eligible for purge.
 
         Args:
             room_id:
@@ -1338,45 +1230,6 @@ class InviteChecker:
         # Last ditch effort to try and get some kind of information about a remote room
         # that this server only has an invite to. This is a raw event lookup
         return await self._last_explicit_membership_ts_in_room(room_id)
-
-    async def _get_filtered_events_from_pagination(
-        self, room_id: str, filter_json: dict[str, list[str]]
-    ) -> list[EventBase]:
-        """
-        Providing a room_id and a json Filter will retrieve a list of(at most) 5
-        EventBases from the newest Events in that room.
-
-        Args:
-            room_id: The room to target
-            filter_json: The filter json as a dict to use
-
-        Returns: list of EventBases
-
-        """
-        event_filter = Filter(self.api._hs, filter_json)
-
-        from_token = (
-            await self.api._hs.get_event_sources().get_current_token_for_pagination(
-                room_id
-            )
-        )
-
-        (
-            list_of_events,
-            _next_key,
-            _limited,
-        ) = await self.api._store.paginate_room_events_by_topological_ordering(
-            room_id=room_id,
-            from_key=from_token.room_key,
-            # When going backwards, to_key is not important
-            to_key=None,
-            direction=Direction.BACKWARDS,
-            # With the filter below, 5 should be more than enough
-            limit=5,
-            event_filter=event_filter,
-        )
-
-        return list_of_events
 
     async def _is_any_non_state_event_in_room(self, room_id: str) -> bool:
         """
@@ -1565,23 +1418,11 @@ class InviteChecker:
             # Remove the server notice rooms from the set of all rooms
             all_room_ids.difference_update(server_notice_rooms)
 
-        # All TIM versions can run the insured room scan
         if self.config.insured_room_scan_options.enabled:
             await self.run_insured_room_scan(all_room_ids)
 
-        # Only TIM v1.1 should be running the inactive room scan
-        if (
-            self.config.inactive_room_scan_options.enabled
-            and self.config.tim_version == TimVersion.V1_1
-        ):
-            await self.run_inactive_room_scan_v1_1(all_room_ids)
-
-        # Only TIM v1.2(and newer) should be running the state only room purge
-        if (
-            self.config.state_only_room_purge_options.enabled
-            and self.config.tim_version >= TimVersion.V1_2
-        ):
-            await self.run_state_only_room_purge_v1_2(all_room_ids)
+        if self.config.state_only_room_purge_options.enabled:
+            await self.run_state_only_room_purge(all_room_ids)
 
     async def run_insured_room_scan(self, all_room_ids: set[str]) -> None:
         """
@@ -1650,32 +1491,7 @@ class InviteChecker:
                 else:
                     await self.kick_all_local_users(room_id)
 
-    async def run_inactive_room_scan_v1_1(self, all_room_ids: set[str]) -> None:
-        """
-        For purging rooms that have been inactive for a given amount of time
-
-        Args:
-            all_room_ids:
-
-        """
-        for room_id in all_room_ids:
-            last_eligible_event_ts = (
-                await self.get_timestamp_of_last_eligible_activity_in_room_v1_1(room_id)
-            )
-            if last_eligible_event_ts is None:
-                logger.warning(
-                    "A room was found that contained no events, skipping purge for: %s",
-                    room_id,
-                )
-
-            elif (
-                last_eligible_event_ts
-                + self.config.inactive_room_scan_options.grace_period_ms
-                <= self.api._hs.get_clock().time_msec()
-            ):
-                await self.schedule_room_for_purge(room_id)
-
-    async def run_state_only_room_purge_v1_2(self, all_room_ids: set[str]) -> None:
+    async def run_state_only_room_purge(self, all_room_ids: set[str]) -> None:
         """
         For purging rooms that contain state-only events
 
@@ -1685,7 +1501,7 @@ class InviteChecker:
         """
         for room_id in all_room_ids:
             last_eligible_event_ts = (
-                await self.get_timestamp_of_last_eligible_activity_in_room_v1_2(room_id)
+                await self.get_timestamp_of_last_eligible_activity_in_room(room_id)
             )
             if last_eligible_event_ts is not None and (
                 last_eligible_event_ts

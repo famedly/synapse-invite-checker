@@ -42,7 +42,7 @@ from twisted.internet.testing import MemoryReactor
 from typing_extensions import override
 
 import tests.unittest as synapsetest
-from synapse_invite_checker.types import PermissionConfig, TimVersion
+from synapse_invite_checker.types import PermissionConfig
 from tests.server import CustomHeaderType, FakeChannel
 from tests.test_utils import INSURANCE_DOMAIN_IN_LIST, SERVER_NAME_FROM_LIST
 from tests.test_utils.fake_room_creation import FakeRoom
@@ -245,7 +245,6 @@ class FederatingModuleApiTestCase(synapsetest.FederatingHomeserverTestCase):
     OTHER_SERVER_NAME = INSURANCE_DOMAIN_IN_LIST
     DEFAULT_ROOM_VERSION = "10"
     ALLOWED_ROOM_VERSIONS: ClassVar = ["9", "10", "11", "12"]
-    TIM_VERSION = TimVersion.V1_1
 
     @classmethod
     def setUpClass(cls):
@@ -336,7 +335,6 @@ class FederatingModuleApiTestCase(synapsetest.FederatingHomeserverTestCase):
                     "module": "synapse_invite_checker.InviteChecker",
                     "config": {
                         "tim-type": "pro",
-                        "tim_version": self.TIM_VERSION.value,
                         "allowed_room_versions": self.ALLOWED_ROOM_VERSIONS,
                         "federation_list_url": "http://dummy.test/FederationList/federationList.jws",
                         "federation_localization_url": "http://dummy.test/localization",

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 from dataclasses import dataclass
 from enum import Enum, auto
-from functools import cached_property, total_ordering
+from functools import cached_property
 from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
@@ -193,18 +193,6 @@ class FederationList(BaseModel):
 class TimType(Enum):
     PRO = auto()
     EPA = auto()
-
-
-@total_ordering
-class TimVersion(Enum):
-    V1_1 = "1.1"
-    V1_2 = "1.2"
-
-    def _version_tuple(self) -> tuple[int, ...]:
-        return tuple(int(x) for x in self.value.split("."))
-
-    def __lt__(self, other: "TimVersion") -> bool:
-        return self._version_tuple() < other._version_tuple()
 
 
 class PermissionConfigType(Enum):

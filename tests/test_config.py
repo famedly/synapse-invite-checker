@@ -6,10 +6,11 @@ from typing import Any, ClassVar
 from unittest import TestCase
 
 import pytest
+from parameterized import parameterized
 from synapse.config import ConfigError
 
 from synapse_invite_checker import InviteChecker
-from synapse_invite_checker.types import DefaultPermissionConfig, TimType, TimVersion
+from synapse_invite_checker.types import DefaultPermissionConfig, TimType
 from tests.base import TEST_CLIENT_CERT
 
 
@@ -43,96 +44,11 @@ class ConfigParsingTestCase(TestCase):
         with pytest.raises(ConfigError):
             InviteChecker.parse_config(test_config)
 
-    def test_tim_v1_1_pro_room_scan_defaults(self) -> None:
-        """
-        When no TIM version is set, it defaults to 1.1, PRO mode. Verify that the
-        room scan options reflect 1.1 PRO defaults: inactive scan enabled, state-only
-        purge and insured scan disabled.
-        """
-        test_config = self.config.copy()
-        config = InviteChecker.parse_config(test_config)
-        assert config.tim_type == TimType.PRO
-        assert config.tim_version == TimVersion.V1_1
-        assert config.inactive_room_scan_options.enabled
-        assert not config.state_only_room_purge_options.enabled
-        assert not config.insured_room_scan_options.enabled
-
-    def test_tim_v1_1_epa_room_scan_defaults(self) -> None:
-        """
-        When TIM version is 1.1 in ePA mode, verify the room scan defaults: inactive
-        scan enabled, state-only purge disabled, and insured scan enabled.
-        """
-        test_config = self.config.copy()
-        test_config.update({"tim-type": "epa"})
-        config = InviteChecker.parse_config(test_config)
-        assert config.tim_type == TimType.EPA
-        assert config.tim_version == TimVersion.V1_1
-        assert config.inactive_room_scan_options.enabled
-        assert not config.state_only_room_purge_options.enabled
-        assert config.insured_room_scan_options.enabled
-
-    def test_tim_v1_1_explicit_room_scan_defaults(self) -> None:
-        """
-        When TIM version is explicitly set to 1.1, verify the same room scan defaults
-        as the implicit 1.1 case: inactive scan enabled, state-only purge and insured
-        scan disabled (the latter also because the base config is PRO mode).
-        """
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "1.1"})
-        config = InviteChecker.parse_config(test_config)
-        assert config.tim_version == TimVersion.V1_1
-        assert config.inactive_room_scan_options.enabled
-        assert not config.state_only_room_purge_options.enabled
-        assert not config.insured_room_scan_options.enabled  # PRO mode
-
-    def test_tim_v1_2_epa_room_scan_defaults(self) -> None:
-        """
-        When TIM version is set to 1.2 in ePA mode, verify the room scan defaults flip
-        accordingly: inactive scan disabled, state-only purge enabled, and the insured
-        scan disabled by default (can be explicitly enabled).
-        """
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "1.2", "tim-type": "epa"})
-        config = InviteChecker.parse_config(test_config)
-        assert config.tim_version == TimVersion.V1_2
-        assert not config.inactive_room_scan_options.enabled
+    @parameterized.expand([("pro", False), ("epa", True)])
+    def test_room_scan_defaults(self, tim_type: str, insured_scan: bool) -> None:
+        config = InviteChecker.parse_config({**self.config, "tim-type": tim_type})
         assert config.state_only_room_purge_options.enabled
-        assert not config.insured_room_scan_options.enabled
-
-    def test_tim_v1_2_pro_room_scan_defaults(self) -> None:
-        """
-        When TIM version is set to 1.2 in PRO mode, verify the room scan defaults flip
-        accordingly: inactive scan disabled, state-only purge enabled, and the insured
-        scan disabled.
-        """
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "1.2", "tim-type": "pro"})
-        config = InviteChecker.parse_config(test_config)
-        assert config.tim_version == TimVersion.V1_2
-        assert not config.inactive_room_scan_options.enabled
-        assert config.state_only_room_purge_options.enabled
-        assert not config.insured_room_scan_options.enabled
-
-    def test_incorrect_tim_version_raises(self) -> None:
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "0.9"})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
-
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "1.cba"})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
-
-        test_config = self.config.copy()
-        test_config.update({"tim_version": "abc"})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
-
-        test_config = self.config.copy()
-        test_config.update({"tim_version": 1.1})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
+        assert config.insured_room_scan_options.enabled is insured_scan
 
     def test_missing_fed_list_or_gematik_ca_url_raises(self) -> None:
         test_config = self.config.copy()
@@ -259,19 +175,6 @@ class ConfigParsingTestCase(TestCase):
 
         # Shouldn't work if set to a list of strings
         test_config.update({"insured_only_room_scan": ["what", "is", "a", "list?"]})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
-
-        test_config = self.config.copy()
-        # Shouldn't work if set to a string
-        test_config.update({"inactive_room_scan": "not a dict"})
-        with pytest.raises(ConfigError):
-            InviteChecker.parse_config(test_config)
-
-        # Shouldn't work if set to a list of strings
-        test_config.update(
-            {"inactive_room_scan": ["lists", "are", "only", "good", "on", "mondays"]}
-        )
         with pytest.raises(ConfigError):
             InviteChecker.parse_config(test_config)
 
