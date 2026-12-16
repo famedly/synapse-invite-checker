@@ -693,11 +693,6 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
     # test for public room on local server
     # test for basic dm between a local and remote epa user
 
-    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-28338
-    ##= type=test
-    ##% TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung aller
-    ##% lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser Regelung
-    ##% ausgenommen.
     ##= docs/requirements/gemSpec_TI-M_Basis.md#a-28564
     ##= type=test
     ##% TI-M Fachdienste SOLLEN Räume löschen, wenn diese nur State Events enthalten und
@@ -1127,3 +1122,40 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
             expected_task_status_completed,
             "end",
         )
+
+
+class StateOnlyPurgeEpaTestCase(FederatingModuleApiTestCase):
+    """In TI-M ePA too, a room is only deleted if nobody wrote anything in it"""
+
+    server_name_for_this_server = INSURANCE_DOMAIN_IN_LIST_FOR_LOCAL
+    OTHER_SERVER_NAME = DOMAIN_IN_LIST
+
+    def default_config(self) -> dict[str, Any]:
+        conf = super().default_config()
+        conf["modules"][0]["config"].update(
+            {"tim-type": "epa", "state_only_room_purge": {"grace_period": "6h"}}
+        )
+        return conf
+
+    ##= docs/requirements/gemSpec_TI-M_ePA.md#a-28338
+    ##= type=test
+    ##% TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung aller
+    ##% lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser Regelung
+    ##% ausgenommen.
+    @parameterized.expand([("with_a_message", True), ("only_invited", False)])
+    def test_purge_spares_what_somebody_wrote(self, _: str, wrote: bool) -> None:
+        user = self.register_user("x110000001", "password")
+        token = self.login("x110000001", "password")
+        room_id = self.create_local_room(user, is_public=False)
+        assert room_id is not None
+        self.helper.invite(room_id, targ=f"@doctor:{DOMAIN_IN_LIST}", tok=token)
+        if wrote:
+            self.helper.send(room_id, "message", tok=token)
+
+        # Past the grace period, a scan every hour, then the task scheduler's heartbeat
+        for _hour in range(8):
+            self.reactor.advance(60 * 60)
+        self.reactor.advance(60)
+
+        room = self.get_success_or_raise(self.store.get_room(room_id))
+        assert (room is not None) is wrote

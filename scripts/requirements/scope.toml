@@ -128,7 +128,7 @@ spec = "gemSpec_TI-M_ePA"
 
 [[exception]]
 ids = ["A_28593", "A_28594"]
-reason = "Das Modul löscht bei TI-M ePA keine Inhalte und bittet deshalb niemanden um Erlaubnis."
+reason = "Das Modul bittet niemanden um eine Löscherlaubnis: es löscht keine Nachrichten, nur verwaiste Räume, in denen nie jemand geschrieben hat (A_28564)."
 spec = "gemSpec_TI-M_ePA"
 
 [[exception]]

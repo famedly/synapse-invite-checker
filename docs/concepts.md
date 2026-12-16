@@ -127,3 +127,6 @@ server notices. Only the Synapse process that runs background tasks does.
 
 In the first scan an open invite to somebody who is not insured counts as a
 participant, so the room stays. `invites_grace_period` puts an end to that.
+
+Neither scan deletes what somebody wrote: a room with any message is never
+purged (A_28338).

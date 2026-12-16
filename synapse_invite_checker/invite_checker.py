@@ -1301,6 +1301,8 @@ class InviteChecker:
         ##% TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung
         ##% aller lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser
         ##% Regelung ausgenommen.
+        # Read as: nothing anybody wrote is deleted. The room of A_28564, which ePA
+        # binds too, has only state events; its joins and invites go with it.
         if await self._is_any_non_state_event_in_room(room_id):
             return None
 
