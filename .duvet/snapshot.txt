@@ -96,7 +96,7 @@ SPECIFICATION: [gemSpec_TI-M_Basis V1.2.0](docs/requirements/gemSpec_TI-M_Basis.
     TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS Requests zu folgenden Endpunkten mit einer HTTP 404 Response ablehnen ohne die übergebene URL aufzurufen:
 
   SECTION: [A_26265](#a-26265)
-    TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS den Endpunkt /.well-known/matrix/support bereitstellen um dort Kontaktmöglichkeiten zum Org-Admin hinterlegen zu können.
+    TEXT[!MUST,todo]: Der TI-M Fachdienst MUSS den Endpunkt /.well-known/matrix/support bereitstellen um dort Kontaktmöglichkeiten zum Org-Admin hinterlegen zu können.
 
   SECTION: [A_26289](#a-26289)
     TEXT[!MUST,exception]: Der TI-M Fachdienst MUSS nicht authentisierte Requests zu den folgenden Endpunkten mit einer HTTP 401 Response ablehnen:

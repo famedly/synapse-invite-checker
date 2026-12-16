@@ -47,9 +47,9 @@ ids = ["A_22808-01", "A_25352", "A_25353", "A_25395-03", "A_25820-01", "A_26210"
 reason = "Sache der Synapse-Konfiguration: die Stacks tim-pro-1-0-2 und tim-epa-1-1-2 stellen es ein."
 spec = "gemSpec_TI-M_Basis"
 
-[[exception]]
+# Sache der Synapse-Konfiguration, dort noch nicht erfüllt: der Support-Kontakt fehlt.
+[[todo]]
 ids = ["A_26265"]
-reason = "Sache der Synapse-Konfiguration, dort noch nicht erfüllt: der Support-Kontakt fehlt."
 spec = "gemSpec_TI-M_Basis"
 
 [[exception]]

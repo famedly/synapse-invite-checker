@@ -72,8 +72,8 @@ def snapshot_problems(snapshot, registered):
 
 def summary(snapshot, sheets, sources, page):
     """The README block: per product its sheets, its specifications (`sources`:
-    file to URL) and a badge with what is implemented and open, linked to the
-    published report `page`."""
+    file to URL) and a badge with what is implemented, what scope.toml leaves
+    to somebody else and what is open, linked to the published report `page`."""
     states = {}
     specs = {}
     for line in snapshot.split("\n"):
@@ -91,11 +91,11 @@ def summary(snapshot, sheets, sources, page):
 
     def badge(ids):
         found = [states[i] for i in ids]
-        done, todo = found.count("implementation"), found.count("todo")
+        done, elsewhere, todo = (found.count(k) for k in ("implementation", "exception", "todo"))
         colour = "yellow" if todo else "brightgreen"
         return (
-            f"[![{done} implemented, {todo} open]"
-            f"(https://img.shields.io/badge/{done}_implemented-{todo}_open-{colour})]({page})"
+            f"[![{done} implemented, {elsewhere} elsewhere, {todo} open]"
+            f"(https://img.shields.io/badge/{done}_implemented-{elsewhere}_elsewhere,_{todo}_open-{colour})]({page})"
         )
 
     products = {}

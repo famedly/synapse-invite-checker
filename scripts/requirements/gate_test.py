@@ -29,7 +29,7 @@ COUNTED = summary(CITED + "".join(
 ), SHEETS, {"docs/requirements/s.md": "v"}, "https://page")
 ROWS = [[cell.strip() for cell in line.split("|")[1:-1]] for line in COUNTED.split("\n") if line.startswith("| ")]
 assert ROWS[-1][:3] == ["**TI-M Pro 1.0.2**", "[Fachdienst PTV 1.0.2-1](u), [Provider ATV 1.1.7](u)", "[s](v)"]
-assert "1_implemented-1_open-yellow" in ROWS[-1][3] and ROWS[-1][3].endswith("(https://page)")
+assert "1_implemented-1_elsewhere,_1_open-yellow" in ROWS[-1][3] and ROWS[-1][3].endswith("(https://page)")
 
 CITATION = ["//= docs/requirements/x.md#a-1", "//# Satz."]
 TAGGED = ["//= docs/requirements/x.md#a-1", "//= type=test", "//# Satz."]
