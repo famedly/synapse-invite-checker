@@ -5,12 +5,10 @@ import base64
 import functools
 import logging
 from collections.abc import Collection, Mapping
-from contextlib import suppress
 from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import quote, urlparse
 
 import emoji
-from cachetools import TTLCache, keys
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
 from jwcrypto import jwk, jws
@@ -71,6 +69,8 @@ from synapse_invite_checker.types import (
 
 logger = logging.getLogger(__name__)
 
+# How long a fetched federation list is used
+FEDERATION_LIST_MAX_AGE_MS = 60 * 60 * 1000
 # How often to look for new TI root certificates (A_25634)
 ROOTS_CHECK_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -80,36 +80,6 @@ if TYPE_CHECKING:
     from synapse.storage.roommember import RoomsForUser
 
 # We need to access the private API in some places, in particular the store and the homeserver
-
-
-def cached(cache):
-    """Simplified cached decorator from cachetools, that allows calling an async function."""
-
-    def decorator(func):
-        async def wrapper(*args, **kwargs):
-            with suppress(KeyError):
-                return cache[keys.hashkey(*args, **kwargs)]
-            return await refresh(*args, **kwargs)
-
-        async def refresh(*args, **kwargs):
-            """Call the function anew. If that fails, the cached value stays"""
-            v = await func(*args, **kwargs)
-
-            with suppress(ValueError):
-                cache[keys.hashkey(*args, **kwargs)] = v
-
-            return v
-
-        def cache_clear():
-            cache.clear()
-
-        wrapper.cache = cache
-        wrapper.refresh = refresh
-        wrapper.cache_clear = cache_clear
-
-        return functools.update_wrapper(wrapper, func)
-
-    return decorator
 
 
 @implementer(IPolicyForHTTPS)
@@ -218,6 +188,8 @@ class InviteChecker:
             pki.load_certificate(self.config.gematik_trust_anchor_path)
         ]
         self.roots_checked_ts: int | None = None
+        self._federation_list: FederationList | None = None
+        self._federation_list_ts = 0
 
         self.api.register_spam_checker_callbacks(
             user_may_invite=_wrap_callback(
@@ -581,13 +553,17 @@ class InviteChecker:
         response = await self._raw_ocsp_fetch(request.public_bytes(Encoding.DER))
         pki.check_ocsp_response(response, request, signer, issuer)
 
-    @cached(cache=TTLCache(maxsize=1, ttl=60 * 60))
-    async def _fetch_federation_list(
-        self,
-    ) -> FederationList:
+    async def _fetch_federation_list(self) -> FederationList:
+        """The federation list, fetched anew once the copy is an hour old"""
+        age_ms = self.clock.time_msec() - self._federation_list_ts
+        if self._federation_list is None or age_ms >= FEDERATION_LIST_MAX_AGE_MS:
+            return await self._refresh_federation_list()
+        return self._federation_list
+
+    async def _refresh_federation_list(self) -> FederationList:
         """
         Fetch the raw data for the federation list, verify it is authentic and parse
-        the data into a usable format
+        the data into a usable format. If any of that fails, the copy stays as it is.
 
         Returns:
             a FederationList object
@@ -629,7 +605,9 @@ class InviteChecker:
             raise Exception(msg)
 
         # Validate incoming, potentially incomplete or corrupt data
-        return FederationList.model_validate_json(jws_verify.payload)
+        self._federation_list = FederationList.model_validate_json(jws_verify.payload)
+        self._federation_list_ts = self.clock.time_msec()
+        return self._federation_list
 
     async def is_domain_allowed(self, domain: str) -> bool:
         """
@@ -648,7 +626,7 @@ class InviteChecker:
         # The domain wasn't found but the list may have changed since the last look.
         # Re-fetch the list and try again. See:
         # https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/gemSpec_TI-M_Basis_V1.1.1/#A_25537
-        fed_list = await self._fetch_federation_list.refresh(self)
+        fed_list = await self._refresh_federation_list()
         return fed_list.allowed(domain)
 
     async def is_domain_insurance(self, domain: str) -> bool:

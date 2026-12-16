@@ -108,6 +108,22 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
             ), "tested domain was still not allowed but should have been"
             mock_fetch.assert_not_called()
 
+    async def test_list_is_fetched_anew_after_an_hour(self) -> None:
+        self.inv_checker._federation_list = None
+        with patch.object(
+            self.inv_checker,
+            "_raw_federation_list_fetch",
+            AsyncMock(return_value=rawjwt),
+        ) as mock_fetch:
+            await self.inv_checker._fetch_federation_list()
+            self.reactor.advance(59 * 60)
+            await self.inv_checker._fetch_federation_list()
+            mock_fetch.assert_called_once()
+
+            self.reactor.advance(60)
+            await self.inv_checker._fetch_federation_list()
+            assert mock_fetch.call_count == 2
+
     ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25537-01
     ##= type=test
     ##% Kann ein zu prüfender Servername nicht in der Föderationsliste gefunden werden,
@@ -142,7 +158,7 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
     async def test_tampered_list_is_refused(self) -> None:
         header, payload, signature = rawjwt.strip().split(".")
         tampered = ".".join((header, payload[:-4] + "AAAA", signature))
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
         with (
             patch.object(
                 self.inv_checker,
@@ -165,7 +181,7 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
         other_root = x509.load_der_x509_certificate(
             base64.b64decode(json.loads(raw_ca_list)[0]["cert"])
         )
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
         with (
             # roots.json still lists the root of the signer, but this one does not vouch
             # for it
@@ -394,7 +410,7 @@ def _mock_federation_list_http(test: FederatingModuleApiTestCase) -> AsyncMock:
         patcher.start()
         test.addCleanup(patcher.stop)
     # The list was already fetched (from the class-wide mock) during startup
-    test.inv_checker._fetch_federation_list.cache_clear()
+    test.inv_checker._federation_list = None
     return get_raw
 
 
@@ -429,7 +445,7 @@ class FederationListTokenTest(FederatingModuleApiTestCase):
         await self.inv_checker._fetch_federation_list()
 
         self.token_path.write_text("second-token")
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
         await self.inv_checker._fetch_federation_list()
 
         assert get_raw.call_count == 2

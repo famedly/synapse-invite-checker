@@ -341,7 +341,7 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
             patcher = patch.object(self.inv_checker, name, replacement)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
 
     ##= docs/requirements/gemSpec_TI-M_Basis.md#a-25635
     ##= type=test
@@ -350,7 +350,7 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
     async def test_ocsp_decides(self) -> None:
         assert (await self.inv_checker._fetch_federation_list()).domainList == []
 
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
         self.ocsp_status = REVOKED
         with pytest.raises(pki.OcspError, match="REVOKED"):
             await self.inv_checker._fetch_federation_list()
@@ -362,7 +362,7 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
     ##% Messenger-Proxy diese neuen Root-Versionen in seinen Truststore importieren.
     async def test_roots_are_checked_weekly(self) -> None:
         async def fetch() -> None:
-            self.inv_checker._fetch_federation_list.cache_clear()
+            self.inv_checker._federation_list = None
             await self.inv_checker._fetch_federation_list()
 
         await fetch()
@@ -388,6 +388,6 @@ class SignerOfTheFederationListTest(FederatingModuleApiTestCase):
         """The roots known so far are enough, and the next fetch asks again"""
         self.roots_fetch.side_effect = ConnectionError
         await self.inv_checker._fetch_federation_list()
-        self.inv_checker._fetch_federation_list.cache_clear()
+        self.inv_checker._federation_list = None
         await self.inv_checker._fetch_federation_list()
         assert self.roots_fetch.call_count == 2
