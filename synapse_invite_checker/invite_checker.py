@@ -143,7 +143,7 @@ class MtlsPolicy:
         if (
             self.url.hostname
             and self.url.hostname.encode("utf-8") != hostname
-            or self.url.port != port
+            or (self.url.port or 443) != port
         ):
             logger.error(
                 "Destination mismatch: %r:%r != %r:%r",

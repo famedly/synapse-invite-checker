@@ -320,6 +320,21 @@ class ConfigParsingTestCase(TestCase):
         with pytest.raises(Exception, match="Invalid connection attempt"):
             policy.creatorForNetloc(invalid_bytes, 8443)
 
+    def test_mtls_policy_defaults_to_the_https_port(self) -> None:
+        """A federation list URL without a port means port 443"""
+        from synapse_invite_checker.config import InviteCheckerConfig
+        from synapse_invite_checker.invite_checker import MtlsPolicy
+
+        config = InviteCheckerConfig(DefaultPermissionConfig())
+        config.federation_list_url = "https://example.com/v1/federation-list"
+        config.federation_list_client_cert = TEST_CLIENT_CERT
+
+        policy = MtlsPolicy(config)
+
+        assert policy.creatorForNetloc(b"example.com", 443) == policy.options
+        with pytest.raises(Exception, match="Invalid connection attempt"):
+            policy.creatorForNetloc(b"example.com", 8443)
+
     def test_disable_epa_communication_defaults_to_false(self) -> None:
         config = InviteChecker.parse_config(self.config)
         assert (
