@@ -53,10 +53,11 @@ class InviteCheckerPermissionsHandler:
             except ValidationError as e:
                 # 3. Somehow the json was incomplete or got mangled, set the default as a
                 # 'reset action'
+                # Neither the user nor the error itself: both name MXIDs. Only debug
+                # logs do; how long logs are kept is up to the deployment.
                 logger.warning(
-                    "Permissions for %s found to be broken, resetting as default: %r",
-                    user_id,
-                    e,
+                    "Permissions of a user found to be broken (%d errors), resetting as default",
+                    e.error_count(),
                 )
                 permissions = self.default_perms
                 await self.update_permissions(user_id, permissions)

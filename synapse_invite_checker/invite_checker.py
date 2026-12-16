@@ -736,8 +736,7 @@ class InviteChecker:
                 # If for some reason this data is missing, deny and bail. Someone is doing
                 # something fishy
                 logger.warning(
-                    "Forbidding join of '%s' to room '%s' because invite data could not be found",
-                    user,
+                    "Forbidding a join to room '%s' because invite data could not be found",
                     room_id,
                 )
                 return errors.Codes.FORBIDDEN
@@ -1123,9 +1122,9 @@ class InviteChecker:
         # local user is an 'insured') and if the remote domain is type 'insurance'.
         if inviter_is_insurance and invitee_is_insurance:
             logger.warning(
-                "Discarding invite from between insured users: %s and %s",
-                inviter,
-                invitee,
+                "Discarding invite between insured users of %s and %s",
+                inviter_domain,
+                invitee_domain,
             )
             return errors.Codes.FORBIDDEN
 
@@ -1169,9 +1168,7 @@ class InviteChecker:
         # Skip remote users as we can't check their account data
         if self.api.is_mine(invitee):
             if not await self.api.check_user_exists(invitee):
-                logger.warning(
-                    "Blocking invite to non-existent local user '%s'", invitee
-                )
+                logger.warning("Blocking invite to a non-existent local user")
                 return errors.Codes.FORBIDDEN
 
             if not await self.permissions_handler.is_user_allowed(invitee, inviter):
@@ -1384,7 +1381,7 @@ class InviteChecker:
             if membership not in (Membership.JOIN, Membership.INVITE, Membership.KNOCK):
                 continue
 
-            logger.info("Kicking %s from %s...", user_id, room_id)
+            logger.info("Kicking a local user from %s...", room_id)
             # Use the actual user as a puppet. Don't use the auto-kicker
             # user id above, as it won't pass room auth
             target_requester = create_requester(user_id, authenticated_entity=user_id)
@@ -1405,9 +1402,7 @@ class InviteChecker:
                 )
 
             except Exception:
-                logger.exception(
-                    "Failed to kick user '%s' from room %s", user_id, room_id
-                )
+                logger.exception("Failed to kick a local user from room %s", room_id)
 
     async def schedule_room_for_purge(self, room_id: str) -> None:
         """
