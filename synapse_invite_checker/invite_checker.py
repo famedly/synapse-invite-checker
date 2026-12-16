@@ -268,6 +268,11 @@ class InviteChecker:
 
     @staticmethod
     def parse_config(config: dict[str, Any]) -> InviteCheckerConfig:
+        for removed in ("tim_version", "inactive_room_scan"):
+            if removed in config:
+                msg = f"`{removed}` is no longer a setting: the rules of TI-M 1.1 stay on the releases up to 0.6.1"
+                raise ConfigError(msg)
+
         _default_permissions = config.get("default_permissions", {})
         # The default for permissions when not declared in the configuration as a
         # template is now part of the PermissionConfig class. If you need to change a

@@ -68,6 +68,14 @@ class ConfigParsingTestCase(TestCase):
         with pytest.raises(Exception, match="Incomplete federation list config"):
             InviteChecker.parse_config(test_config)
 
+    @parameterized.expand(
+        [("tim_version", "1.1"), ("inactive_room_scan", {"enabled": True})]
+    )
+    def test_removed_setting_raises(self, key: str, value: Any) -> None:
+        """Ignoring it would silently replace the rules of TI-M 1.1"""
+        with pytest.raises(ConfigError, match=key):
+            InviteChecker.parse_config({**self.config, key: value})
+
     @parameterized.expand([("gematik_trust_anchor_path",), ("gematik_ocsp_url",)])
     def test_missing_signature_check_config_raises(self, key: str) -> None:
         with pytest.raises(ConfigError, match=key):

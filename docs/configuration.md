@@ -16,7 +16,8 @@ modules:
       gematik_ocsp_url: http://download.crl.ti-dienste.de/ocsp/ec
 ```
 
-Synapse does not start if a required setting is missing or a value is wrong.
+Synapse does not start if a required setting is missing, a value is wrong, or
+`tim_version` or `inactive_room_scan` of TI-M 1.1 is still set.
 
 ## Product
 
