@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_ePA.md#a-28338"
-
-[[spec]]
-level = "MUST"
-quote = '''
-TI-M ePA Fachdienste DÜRFEN Matrix-Events NICHT ohne vorige Bestätigung aller lokalen Teilnehmer des Raumes löschen. Redactions sind von dieser Regelung ausgenommen.
-'''

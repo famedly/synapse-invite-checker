@@ -19,3 +19,5 @@ media/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+# Written by scripts/requirements/generate.py
+scripts/requirements/generated/

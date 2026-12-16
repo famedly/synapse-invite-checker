@@ -33,7 +33,6 @@
         # scripts/requirements writes them.
         treefmt.settings.global.excludes = [
           "docs/requirements/*"
-          "scripts/requirements/generated/*"
           ".duvet/*"
         ];
 

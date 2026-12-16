@@ -15,11 +15,11 @@ path = [
 ]
 precedence = "aggregate"
 
-# gematik's wording, quoted by scripts/requirements, and what is generated from it.
+# gematik's wording, quoted by scripts/requirements.
 [[annotations]]
 SPDX-FileCopyrightText = "gematik GmbH"
 SPDX-License-Identifier = "LicenseRef-gematik"
-path = ["docs/requirements/**", "scripts/requirements/generated/**", ".duvet/snapshot.txt"]
+path = ["docs/requirements/**", ".duvet/snapshot.txt"]
 precedence = "aggregate"
 
 [[annotations]]

@@ -32,8 +32,7 @@ hook does.
   ([scripts/requirements/README.md](scripts/requirements/README.md)). One the
   module does not implement is listed in `scripts/requirements/scope.toml`
   with the reason.
-- Never edit `docs/requirements/` or `scripts/requirements/generated/` by
-  hand. `gate.py` writes the table in README.md.
+- Never edit `docs/requirements/` by hand. `gate.py` writes the table in README.md.
 - gematik's German text is excluded from the spelling check in `typos.toml`:
   a "corrected" citation no longer matches its requirement.
 

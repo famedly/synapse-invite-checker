@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25534-01"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Kann nach Aktualisierung der Föderationsliste ein Servername weiterhin nicht in der Liste gefunden werden, so MUSS der TI-M Fachdienst die Anfrage mit HTTP 403 und dem Fehlercode M_FORBIDDEN ablehnen.
-'''

@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25634"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Der Messenger-Proxy MUSS wöchentlich prüfen, ob neue X.509-Root-CA-Versionen existieren und Cross-Zertifikate verfügbar sind. Ist dies der Fall, MUSS der Messenger-Proxy diese neuen Root-Versionen in seinen Truststore importieren.
-'''

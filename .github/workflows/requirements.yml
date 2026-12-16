@@ -31,7 +31,7 @@ jobs:
           path: ~/.cargo/bin/duvet
           key: duvet-0.4.3-${{ runner.os }}
       - run: command -v duvet || cargo install duvet --version 0.4.3 --locked
-      - run: python3 scripts/requirements/generate.py --check
+      - run: python3 scripts/requirements/generate.py
       - run: duvet report --ci
       - run: python3 scripts/requirements/convert_test.py
       - run: python3 scripts/requirements/gate_test.py

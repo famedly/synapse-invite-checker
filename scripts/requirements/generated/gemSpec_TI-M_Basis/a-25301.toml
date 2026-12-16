@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25301"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Server MÜSSEN Clients authentifizieren, bevor Ihnen - den Clients - Zugriff auf Ressourcen gewährt wird, die nicht frei zur Verfügung stehen.
-'''

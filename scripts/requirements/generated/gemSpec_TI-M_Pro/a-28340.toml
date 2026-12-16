@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Pro.md#a-28340"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Implementieren TI-M Pro Fachdienste Funktionen zum automatisch Löschen von Matrix-Events, so MUSS die Löschung serverlokal und ohne direkten Einfluss auf die Föderation erfolgen.
-'''

@@ -9,7 +9,6 @@
 allowMissingFormatter = false
 excludes = [
     "docs/requirements/*",
-    "scripts/requirements/generated/*",
     ".duvet/*",
     "*.lock",
     "*.patch",

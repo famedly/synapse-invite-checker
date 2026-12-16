@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 [files]
 # gematik's German specifications and what is generated from them.
-extend-exclude = [".duvet/", "docs/requirements/", "scripts/requirements/generated/", "scripts/requirements/scope.toml"]
+extend-exclude = [".duvet/", "docs/requirements/", "scripts/requirements/scope.toml"]
 
 [default]
 # Quotes from gematik's German specifications, cited next to the code. A

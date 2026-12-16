@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Pro.md#a-26515-01"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Der TI-M FD MUSS in Räumen mit der Join Rule public sicherstellen, dass diese immer mit m.federate=false erzeugt werden.
-'''

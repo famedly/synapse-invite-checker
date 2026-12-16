@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-28596"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Der TI-M Fachdienst MUSS die Verwendung vom Raumtyp de.gematik.tim.roomtype.default.v2 verhindern, z. B. indem er entsprechende Requests an den Endpunkt /createRoom mit einer HTTP 400 Response ablehnt.
-'''

@@ -26,7 +26,7 @@ A specification has its own number, which is not that of the product type.
 
 ```sh
 cargo install duvet --version 0.4.3 --locked   # once; another version writes another snapshot
-python3 scripts/requirements/generate.py --check && duvet report --ci && python3 scripts/requirements/convert_test.py && python3 scripts/requirements/gate_test.py && python3 scripts/requirements/gate.py --ci
+python3 scripts/requirements/generate.py && duvet report --ci && python3 scripts/requirements/convert_test.py && python3 scripts/requirements/gate_test.py && python3 scripts/requirements/gate.py --ci
 ```
 
 CI runs the same. The report is `.duvet/reports/report.html`. CI keeps it as

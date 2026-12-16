@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-25635"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Die Gültigkeit des Signaturzertifikates MUSS mit Hilfe des [OCSP-Responder] validiert werden.
-'''

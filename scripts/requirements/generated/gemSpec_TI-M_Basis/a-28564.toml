@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_Basis.md#a-28564"
-
-[[spec]]
-level = "SHOULD"
-quote = '''
-TI-M Fachdienste SOLLEN Räume löschen, wenn diese nur State Events enthalten und es nur Membership-Events im Zustand invite gibt, die älter als 14 Tage sind.
-'''

@@ -1,7 +1,0 @@
-target = "docs/requirements/gemSpec_TI-M_ePA.md#a-25996-01"
-
-[[spec]]
-level = "MUST"
-quote = '''
-Der TI-M Fachdienst ePA MUSS Anfragen an den Endpunkten /createRoom, /rooms/{roomId}/state/{eventType}/{stateKey} und /directory/list/room/{roomId} mit HTTP 400 und M_INVALID_ROOM_STATE ablehnen wenn im resultierenden Raum eine oder mehrere der folgenden Einstellungen zutreffen würden:
-'''
