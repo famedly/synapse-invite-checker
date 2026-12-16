@@ -8,7 +8,12 @@ from synapse.util.clock import Clock
 from twisted.internet.testing import MemoryReactor
 
 import tests.unittest as synapse_test
-from tests.base import TEST_CLIENT_CERT, FederatingModuleApiTestCase
+from tests.base import (
+    TEST_CLIENT_CERT,
+    TEST_OCSP_URL,
+    TEST_TRUST_ANCHOR,
+    FederatingModuleApiTestCase,
+)
 
 
 class MessengerInfoTestCase(FederatingModuleApiTestCase):
@@ -56,6 +61,8 @@ class MessengerInfoTestCase(FederatingModuleApiTestCase):
                         "federation_list_url": "https://localhost:8080",
                         "federation_list_client_cert": TEST_CLIENT_CERT,
                         "gematik_ca_baseurl": "https://download-ref.tsl.ti-dienste.de/",
+                        "gematik_trust_anchor_path": TEST_TRUST_ANCHOR,
+                        "gematik_ocsp_url": TEST_OCSP_URL,
                         "allowed_room_versions": ["9", "10"],
                     },
                 }
@@ -145,6 +152,8 @@ class MessengerIsInsuranceResourceTest(FederatingModuleApiTestCase):
                         "federation_list_url": "https://localhost:8080",
                         "federation_list_client_cert": TEST_CLIENT_CERT,
                         "gematik_ca_baseurl": "https://download-ref.tsl.ti-dienste.de/",
+                        "gematik_trust_anchor_path": TEST_TRUST_ANCHOR,
+                        "gematik_ocsp_url": TEST_OCSP_URL,
                         "allowed_room_versions": ["9", "10"],
                     },
                 }
@@ -221,6 +230,8 @@ class MessengerFindByIkResourceTestCase(FederatingModuleApiTestCase):
                         "federation_list_url": "https://localhost:8080",
                         "federation_list_client_cert": TEST_CLIENT_CERT,
                         "gematik_ca_baseurl": "https://download-ref.tsl.ti-dienste.de/",
+                        "gematik_trust_anchor_path": TEST_TRUST_ANCHOR,
+                        "gematik_ocsp_url": TEST_OCSP_URL,
                         "allowed_room_versions": ["9", "10"],
                     },
                 }

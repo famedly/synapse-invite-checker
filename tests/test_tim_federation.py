@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Famedly GmbH
 #
 # SPDX-License-Identifier: AGPL-3.0-only
+import base64
+import json
 import tempfile
 import types
 import unittest
@@ -9,6 +11,8 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from cryptography import x509
+from OpenSSL.crypto import X509StoreContextError
 from pydantic import ValidationError
 from synapse.server import HomeServer
 from synapse.util.clock import Clock
@@ -17,7 +21,7 @@ from twisted.internet.testing import MemoryReactor
 from synapse_invite_checker import InviteChecker
 from synapse_invite_checker.invite_checker import FederationAllowListClient
 from synapse_invite_checker.types import FederationDomain, FederationList
-from tests.base import FederatingModuleApiTestCase, rawjwt
+from tests.base import FederatingModuleApiTestCase, raw_ca_list, rawjwt
 from tests.test_utils import DOMAIN_IN_LIST
 
 # Taken at import, before FederatingModuleApiTestCase.setUpClass() mocks it out
@@ -113,6 +117,20 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
             with pytest.raises(ConnectionError):
                 await self.inv_checker.is_domain_allowed("not-on-list.example")
             assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
+
+    async def test_list_signed_outside_the_ti_is_refused(self) -> None:
+        other_root = x509.load_der_x509_certificate(
+            base64.b64decode(json.loads(raw_ca_list)[0]["cert"])
+        )
+        self.inv_checker._fetch_federation_list.cache_clear()
+        with (
+            # roots.json still lists the root of the signer, but this one does not vouch
+            # for it
+            patch.object(self.inv_checker, "trusted_roots", [other_root]),
+            patch.object(self.inv_checker, "roots_checked_ts", None),
+            pytest.raises(X509StoreContextError),
+        ):
+            await self.inv_checker._fetch_federation_list()
 
     async def test_common_fed_domain(self):
         # First test the most common FederationDomain entry

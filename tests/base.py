@@ -234,6 +234,23 @@ def construct_extra_content(
     }
 
 
+def write_trust_anchor() -> str:
+    """The root the test federation list chains to, as `gematik_trust_anchor_path`"""
+    anchor = next(
+        root["cert"]
+        for root in json.loads(raw_ca_list)
+        if root["cn"] == "GEM.RCA4 TEST-ONLY"
+    )
+    with tempfile.NamedTemporaryFile(suffix=".der", delete=False) as f:
+        f.write(base64.b64decode(anchor))
+    atexit.register(os.unlink, f.name)
+    return f.name
+
+
+TEST_TRUST_ANCHOR = write_trust_anchor()
+TEST_OCSP_URL = "http://ocsp.test/ocsp/ec"
+
+
 class FakeInviteResponse:
     signatures: ClassVar[Signatures] = Signatures(
         {"example.com": {"test_key": "whateversomethingstupidlongsoitlooksgood"}}
@@ -260,15 +277,21 @@ class FederatingModuleApiTestCase(synapsetest.FederatingHomeserverTestCase):
             "synapse_invite_checker.InviteChecker._raw_gematik_intermediate_cert_fetch",
             new=AsyncMock(side_effect=return_gem_cert),
         )
+        # The OCSP check has its own tests in test_pki.py
+        cls._patcher4 = patch(
+            "synapse_invite_checker.InviteChecker._check_ocsp", new=AsyncMock()
+        )
         cls._patcher1.start()
         cls._patcher2.start()
         cls._patcher3.start()
+        cls._patcher4.start()
 
     @classmethod
     def tearDownClass(cls):
         cls._patcher1.stop()
         cls._patcher2.stop()
         cls._patcher3.stop()
+        cls._patcher4.stop()
 
     servlets: ClassVar[list] = [
         admin.register_servlets,
@@ -340,6 +363,8 @@ class FederatingModuleApiTestCase(synapsetest.FederatingHomeserverTestCase):
                         "federation_localization_url": "http://dummy.test/localization",
                         "federation_list_client_cert": TEST_CLIENT_CERT,
                         "gematik_ca_baseurl": "https://download-ref.tsl.ti-dienste.de/",
+                        "gematik_trust_anchor_path": TEST_TRUST_ANCHOR,
+                        "gematik_ocsp_url": TEST_OCSP_URL,
                     },
                 }
             ]

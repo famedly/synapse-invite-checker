@@ -21,6 +21,7 @@ classifiers = [
 dependencies = [
   "twisted",
   "cachetools",
+  "cryptography",
   "jwcrypto",
   "pyopenssl",
   # For the emoji reaction restrictions

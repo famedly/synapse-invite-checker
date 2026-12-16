@@ -11,7 +11,11 @@ from synapse.config import ConfigError
 
 from synapse_invite_checker import InviteChecker
 from synapse_invite_checker.types import DefaultPermissionConfig, TimType
-from tests.base import TEST_CLIENT_CERT
+from tests.base import (
+    TEST_CLIENT_CERT,
+    TEST_OCSP_URL,
+    TEST_TRUST_ANCHOR,
+)
 
 
 class ConfigParsingTestCase(TestCase):
@@ -30,6 +34,8 @@ class ConfigParsingTestCase(TestCase):
         "federation_list_url": "https://localhost:8080",
         "federation_list_client_cert": TEST_CLIENT_CERT,
         "gematik_ca_baseurl": "https://download-ref.tsl.ti-dienste.de/",
+        "gematik_trust_anchor_path": TEST_TRUST_ANCHOR,
+        "gematik_ocsp_url": TEST_OCSP_URL,
         "allowed_room_versions": ["9", "10"],
     }
 
@@ -60,6 +66,11 @@ class ConfigParsingTestCase(TestCase):
         test_config.update({"gematik_ca_baseurl": ""})
         with pytest.raises(Exception, match="Incomplete federation list config"):
             InviteChecker.parse_config(test_config)
+
+    @parameterized.expand([("gematik_trust_anchor_path",), ("gematik_ocsp_url",)])
+    def test_missing_signature_check_config_raises(self, key: str) -> None:
+        with pytest.raises(ConfigError, match=key):
+            InviteChecker.parse_config({**self.config, key: ""})
 
     def test_missing_fed_list_client_certs_raises(self) -> None:
         """

@@ -11,16 +11,9 @@ from urllib.parse import quote, urlparse
 
 import emoji
 from cachetools import TTLCache, keys
+from cryptography import x509
+from cryptography.hazmat.primitives.serialization import Encoding
 from jwcrypto import jwk, jws
-from OpenSSL.crypto import (
-    FILETYPE_ASN1,
-    FILETYPE_PEM,
-    X509,
-    X509Store,
-    X509StoreContext,
-    dump_certificate,
-    load_certificate,
-)
 from synapse.api.constants import (
     AccountDataTypes,
     EventContentFields,
@@ -30,7 +23,7 @@ from synapse.api.constants import (
     Membership,
     RoomCreationPreset,
 )
-from synapse.api.errors import SynapseError
+from synapse.api.errors import HttpResponseException, SynapseError
 from synapse.api.room_versions import RoomVersion
 from synapse.config import ConfigError
 from synapse.config._base import Config
@@ -56,10 +49,12 @@ from synapse.types.state import StateFilter
 from synapse.util.metrics import measure_func
 from twisted.internet.defer import Deferred
 from twisted.internet.ssl import PrivateCertificate, optionsForClientTLS, platformTrust
-from twisted.web.client import HTTPConnectionPool
+from twisted.web.client import HTTPConnectionPool, readBody
+from twisted.web.http_headers import Headers
 from twisted.web.iweb import IAgent, IPolicyForHTTPS
 from zope.interface import implementer
 
+from synapse_invite_checker import pki
 from synapse_invite_checker.config import DefaultPermissionConfig, InviteCheckerConfig
 from synapse_invite_checker.permissions import InviteCheckerPermissionsHandler
 from synapse_invite_checker.rest.messenger_info import (
@@ -75,6 +70,9 @@ from synapse_invite_checker.types import (
 )
 
 logger = logging.getLogger(__name__)
+
+# How often to look for new TI root certificates (A_25634)
+ROOTS_CHECK_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000
 
 EPA_COMMUNICATION_DISABLED_MSG = "Insurance communication disabled by the organisation"
 
@@ -214,6 +212,12 @@ class InviteChecker:
             if self.config.federation_list_client_cert
             else api._hs.get_proxied_http_client()
         )
+        # The TI roots the federation list's chain may end at: the configured one, and
+        # those it vouches for
+        self.trusted_roots = [
+            pki.load_certificate(self.config.gematik_trust_anchor_path)
+        ]
+        self.roots_checked_ts: int | None = None
 
         self.api.register_spam_checker_callbacks(
             user_may_invite=_wrap_callback(
@@ -319,6 +323,12 @@ class InviteChecker:
 
         if urlparse(_config.federation_list_url).scheme not in ("http", "https"):
             msg = "`federation_list_url` must be an http or https URL"
+            raise ConfigError(msg)
+
+        _config.gematik_trust_anchor_path = config.get("gematik_trust_anchor_path", "")
+        _config.gematik_ocsp_url = config.get("gematik_ocsp_url", "")
+        if not _config.gematik_trust_anchor_path or not _config.gematik_ocsp_url:
+            msg = "`gematik_trust_anchor_path` and `gematik_ocsp_url` are required"
             raise ConfigError(msg)
 
         if (
@@ -506,7 +516,7 @@ class InviteChecker:
         )
         return resp.decode()
 
-    async def _raw_gematik_root_ca_fetch(self) -> dict:
+    async def _raw_gematik_root_ca_fetch(self) -> list[dict[str, str]]:
         return await self.api._hs.get_proxied_http_client().get_json(
             f"{self.config.gematik_ca_baseurl}/ECC/ROOT-CA/roots.json"
         )
@@ -516,8 +526,43 @@ class InviteChecker:
             f"{self.config.gematik_ca_baseurl}/ECC/SUB-CA/{quote(cn.replace(' ', '_'), safe='')}.der"
         )
 
-    def _load_cert_b64(self, cert: str) -> X509:
-        return load_certificate(FILETYPE_ASN1, base64.b64decode(cert))
+    async def _raw_ocsp_fetch(self, request: bytes) -> bytes:
+        response = await self.api._hs.get_proxied_http_client().request(
+            "POST",
+            self.config.gematik_ocsp_url,
+            data=request,
+            headers=Headers({b"Content-Type": [b"application/ocsp-request"]}),
+        )
+        body = await make_deferred_yieldable(readBody(response))
+        if response.code != 200:
+            raise HttpResponseException(
+                response.code, response.phrase.decode("ascii", "replace"), body
+            )
+        return body
+
+    async def _refresh_trusted_roots_if_due(self) -> None:
+        """Every fetch of the federation list checks whether a week has passed"""
+        now = self.clock.time_msec()
+        if (
+            self.roots_checked_ts is not None
+            and now - self.roots_checked_ts < ROOTS_CHECK_INTERVAL_MS
+        ):
+            return
+        try:
+            entries = await self._raw_gematik_root_ca_fetch()
+        except Exception as e:  # noqa: BLE001
+            # The roots known so far still verify, the next fetch tries again
+            logger.warning("Could not check for new TI root certificates: %r", e)
+            return
+        self.trusted_roots = pki.import_roots(self.trusted_roots, entries)
+        self.roots_checked_ts = now
+
+    async def _check_ocsp(
+        self, signer: x509.Certificate, issuer: x509.Certificate
+    ) -> None:
+        request = pki.ocsp_request(signer, issuer)
+        response = await self._raw_ocsp_fetch(request.public_bytes(Encoding.DER))
+        pki.check_ocsp_response(response, request, signer, issuer)
 
     @cached(cache=TTLCache(maxsize=1, ttl=60 * 60))
     async def _fetch_federation_list(
@@ -536,28 +581,23 @@ class InviteChecker:
         jws_verify.deserialize(raw_list, alg="BP256R1")
         jws_verify.allowed_algs = ["BP256R1"]
 
-        jwskey = self._load_cert_b64(jws_verify.jose_header["x5c"][0])
-
-        # TODO(Nico): Fetch the ca only once a week
-        store = X509Store()
-        roots = await self._raw_gematik_root_ca_fetch()
-        for r in roots:
-            rawcert = r["cert"]
-            if rawcert:
-                store.add_cert(self._load_cert_b64(rawcert))
-
-        chain = load_certificate(
-            FILETYPE_ASN1,
-            await self._raw_gematik_intermediate_cert_fetch(
-                jwskey.get_issuer().CN or ""
-            ),
+        signer = x509.load_der_x509_certificate(
+            base64.b64decode(jws_verify.jose_header["x5c"][0])
         )
-        store_ctx = X509StoreContext(store, jwskey, chain=[chain])
-        store_ctx.verify_certificate()
 
-        key = jwk.JWK.from_pem(dump_certificate(FILETYPE_PEM, jwskey))
+        await self._refresh_trusted_roots_if_due()
+        issuer = x509.load_der_x509_certificate(
+            await self._raw_gematik_intermediate_cert_fetch(
+                pki.common_name(signer.issuer)
+            )
+        )
+        pki.verify_chain(signer, issuer, self.trusted_roots)
+
+        key = jwk.JWK.from_pem(signer.public_bytes(Encoding.PEM))
 
         jws_verify.verify(key, alg="BP256R1")
+
+        await self._check_ocsp(signer, issuer)
 
         if jws_verify.payload is None:
             msg = "Empty federation list"

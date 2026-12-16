@@ -30,6 +30,8 @@ class InviteCheckerConfig:
     federation_list_require_mtls: bool = True
     federation_list_token_path: str = ""
     gematik_ca_baseurl: str = ""
+    gematik_trust_anchor_path: str = ""
+    gematik_ocsp_url: str = ""
     tim_type: TimType = TimType.PRO
     allowed_room_versions: list[str] = field(default_factory=list)
     room_scan_run_interval_ms: int = 0
