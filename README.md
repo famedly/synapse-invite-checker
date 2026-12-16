@@ -14,10 +14,31 @@ A Synapse module that makes a homeserver follow gematik's rules for the
 TI-Messenger: who may invite whom, what a room may look like, and when a room
 is cleaned up.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-overview-dark.png">
-  <img src="docs/images/system-overview.png" alt="The invite checker is a module inside Synapse, in the Synapse pod of a TI-M instance on a data cluster. TI-M clients and other homeservers reach Synapse through the tim-reverse-proxy. Synapse asks the invite checker before it accepts an invite, a join, a new room or an event. Through the tim-forward-proxy, like every request of Synapse, it fetches gematik's federation list from gematik-manager on the control cluster, with the instance's service-account token, and what its signature is checked against from the TI's PKI: roots, sub-CAs and the OCSP responder.">
-</picture>
+```mermaid
+flowchart LR
+  client["TI-M client<br/>the Famedly app"]
+  other["Other homeserver<br/>invites over federation"]
+  subgraph pod["Synapse pod · data cluster"]
+    rp["tim-reverse-proxy<br/>checks client and origin"]
+    synapse["Synapse<br/>the homeserver"]
+    checker["invite checker<br/>decides who may invite whom"]
+    fp["tim-forward-proxy<br/>the way out of the pod"]
+  end
+  subgraph control["Control cluster"]
+    gm["gematik-manager<br/>hands out gematik's list"]
+  end
+  subgraph ti["Telematikinfrastruktur"]
+    pki["TI PKI<br/>roots, sub-CAs, OCSP"]
+  end
+  client -->|gateway| rp
+  other -->|federation| rp
+  rp -->|HTTP| synapse
+  synapse -->|callbacks| checker
+  checker -->|proxy| fp
+  fp -->|"list · SA token"| gm
+  fp -->|"roots · sub-CA · OCSP"| pki
+  style checker stroke-width:3px
+```
 
 It serves TI-M Pro and TI-M ePA; `tim-type` says which. Whether other
 homeservers get through at all is checked in front of Synapse, by

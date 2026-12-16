@@ -12,7 +12,6 @@
 | `tests/`                                   | The tests; `base.py` is the server they share, `server.py`, `rest.py` and `unittest.py` are Synapse's |
 | `docs/requirements/`                       | gematik's specifications and what the supported products bind                                         |
 | `scripts/requirements/`                    | Which requirement is implemented where ([README](../scripts/requirements/README.md))                  |
-| `docs/diagrams/`                           | The overview picture ([README](diagrams/README.md))                                                   |
 | `flake.nix`                                | The devshell, hooks and formatting: Famedly's engineering standards                                   |
 
 ## Tests
