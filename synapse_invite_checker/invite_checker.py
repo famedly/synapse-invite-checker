@@ -89,14 +89,16 @@ def cached(cache):
 
     def decorator(func):
         async def wrapper(*args, **kwargs):
-            k = keys.hashkey(*args, **kwargs)
             with suppress(KeyError):
-                return cache[k]
+                return cache[keys.hashkey(*args, **kwargs)]
+            return await refresh(*args, **kwargs)
 
+        async def refresh(*args, **kwargs):
+            """Call the function anew. If that fails, the cached value stays"""
             v = await func(*args, **kwargs)
 
             with suppress(ValueError):
-                cache[k] = v
+                cache[keys.hashkey(*args, **kwargs)] = v
 
             return v
 
@@ -104,6 +106,7 @@ def cached(cache):
             cache.clear()
 
         wrapper.cache = cache
+        wrapper.refresh = refresh
         wrapper.cache_clear = cache_clear
 
         return functools.update_wrapper(wrapper, func)
@@ -576,8 +579,7 @@ class InviteChecker:
         # The domain wasn't found but the list may have changed since the last look.
         # Re-fetch the list and try again. See:
         # https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/gemSpec_TI-M_Basis_V1.1.1/#A_25537
-        self._fetch_federation_list.cache_clear()
-        fed_list = await self._fetch_federation_list()
+        fed_list = await self._fetch_federation_list.refresh(self)
         return fed_list.allowed(domain)
 
     async def is_domain_insurance(self, domain: str) -> bool:

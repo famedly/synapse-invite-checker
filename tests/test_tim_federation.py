@@ -103,6 +103,17 @@ class FederationDomainSchemaTest(FederatingModuleApiTestCase):
             ), "tested domain was still not allowed but should have been"
             mock_fetch.assert_not_called()
 
+    async def test_failed_refetch_keeps_the_list(self) -> None:
+        assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
+        with patch.object(
+            self.inv_checker,
+            "_raw_federation_list_fetch",
+            AsyncMock(side_effect=ConnectionError),
+        ):
+            with pytest.raises(ConnectionError):
+                await self.inv_checker.is_domain_allowed("not-on-list.example")
+            assert await self.inv_checker.is_domain_allowed(DOMAIN_IN_LIST)
+
     async def test_common_fed_domain(self):
         # First test the most common FederationDomain entry
         # {
