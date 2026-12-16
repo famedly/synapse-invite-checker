@@ -72,6 +72,13 @@ class ConfigParsingTestCase(TestCase):
         with pytest.raises(ConfigError, match=key):
             InviteChecker.parse_config({**self.config, key: ""})
 
+    def test_state_only_room_grace_period(self) -> None:
+        config = InviteChecker.parse_config(self.config)
+        assert (
+            config.state_only_room_purge_options.grace_period_ms
+            == 14 * 24 * 60 * 60 * 1000
+        )
+
     def test_missing_fed_list_client_certs_raises(self) -> None:
         """
         Test that missing client certs for the Federation List raises an exception

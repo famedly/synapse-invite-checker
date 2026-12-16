@@ -425,7 +425,7 @@ class InviteChecker:
         )
         _config.state_only_room_purge_options.enabled = enable_state_only_room_purge
         _config.state_only_room_purge_options.grace_period_ms = Config.parse_duration(
-            state_only_room_purge_section.get("grace_period", "6w")
+            state_only_room_purge_section.get("grace_period", "14d")
         )
 
         # Event checking section
@@ -1243,35 +1243,40 @@ class InviteChecker:
         self, room_id: str
     ) -> int | None:
         """
-        A room that contains only state events is eligible for purge.
+        A room can be purged if nobody wrote anything and nobody but the creator is in
+        it, the others are only invited.
 
         Args:
             room_id:
 
-        Returns: millisecond integer of the timestamp on that last eligible event, or
-        None if the room should not be considered eligible for automated purging
+        Returns: millisecond integer of the timestamp of the newest invite, or None if
+        the room should not be considered eligible for automated purging
 
         """
-        # First check for non-state events in the room. If there are any, this room is
-        # not eligible.
         if await self._is_any_non_state_event_in_room(room_id):
             return None
 
-        # Then, we check for state events. Collect the timestamps from them and then
-        # take their max() to return. Youngest timestamp wins.
-        # It could be that the room has not been de-outliered yet or has not been joined
-        # but only has an invite. We check for this separately below.
-        state_map = await self.api.get_room_state(room_id, None)
+        state_map = await self.api.get_room_state(
+            room_id, [(EventTypes.Create, None), (EventTypes.Member, None)]
+        )
+        create_event = state_map.get((EventTypes.Create, ""))
+        if create_event is None:
+            # A remote room this server only has invites to: their events are outliers,
+            # which are not part of the room state.
+            members = await self.api._store.get_local_users_related_to_room(room_id)
+            if any(membership != Membership.INVITE for _, membership in members):
+                return None
+            return await self._last_explicit_membership_ts_in_room(room_id)
 
-        collected_timestamps = {
-            event_base.origin_server_ts for event_base in state_map.values()
-        }
-        if collected_timestamps:
-            return max(collected_timestamps)
-
-        # Last ditch effort to try and get some kind of information about a remote room
-        # that this server only has an invite to. This is a raw event lookup
-        return await self._last_explicit_membership_ts_in_room(room_id)
+        invite_timestamps = []
+        for (event_type, state_key), event in state_map.items():
+            if event_type != EventTypes.Member:
+                continue
+            if event.membership == Membership.INVITE:
+                invite_timestamps.append(event.origin_server_ts)
+            elif state_key != create_event.sender:
+                return None
+        return max(invite_timestamps, default=None)
 
     async def _is_any_non_state_event_in_room(self, room_id: str) -> bool:
         """

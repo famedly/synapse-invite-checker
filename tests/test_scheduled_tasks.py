@@ -686,7 +686,7 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
     # "self" to just reference it
     @parameterized.expand(
         [
-            # (name to give the test, list of users to test with, is public room, any messages in room, should remote actually fully join, should room be purged?)
+            # (name to give the test, list of users to test with, is public room, any messages in room, should the others actually fully join, should room be purged?)
             (
                 "private_room_2_local_users_with_messages",
                 [f"@b:{SERVER_NAME_FROM_LIST}"],
@@ -701,7 +701,31 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
                 False,
                 False,
                 True,
+                False,  # Two people are in it
+            ),
+            (
+                "private_room_2_local_users_no_messages_only_invited",
+                [f"@b:{SERVER_NAME_FROM_LIST}"],
+                False,
+                False,
+                False,
                 True,
+            ),
+            (
+                "private_room_1_remote_pro_user_no_messages_only_invited",
+                [f"@mxid:{DOMAIN_IN_LIST}"],
+                False,
+                False,
+                False,
+                True,
+            ),
+            (
+                "private_room_nobody_invited",
+                [],
+                False,
+                False,
+                False,
+                False,
             ),
             (
                 "private_room_1_local_user_1_remote_pro_user",
@@ -747,8 +771,8 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
         room_should_be_deleted: bool,
     ) -> None:
         """
-        Test that a room is deleted when a local PRO user and various others don't touch
-        a room for "state_only_room_purge_options.grace_period" amount of time
+        Test that a room is deleted when nobody wrote in it and nobody accepted an
+        invite for "state_only_room_purge_options.grace_period" amount of time
         """
         # Set up some initial expectations for the test instance to assert at the end of
         # the test. Basically, if the room should be deleted then the list should have
@@ -908,14 +932,14 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
                 f"@mxid:{DOMAIN_IN_LIST}",  # self.remote_pro_user
                 False,
                 True,
-                True,  # This room has joins and should be purged
+                False,  # Two people are in it
             ),
             (
                 "private_room_with_1_local_pro_1_remote_epa",
                 f"@alice:{INSURANCE_DOMAIN_IN_LIST}",  # self.remote_epa_user
                 False,
                 True,
-                True,  # This room has joins and should be purged
+                False,  # Two people are in it
             ),
             (
                 "private_room_with_1_local_pro_1_remote_epa_that_does_not_join",
@@ -940,8 +964,8 @@ class StateOnlyPurgeRoomScanTaskTestCase(FederatingModuleApiTestCase):
         transferred.
 
         Notable reminder: The FakeRoom does not currently contain the infrastructure to
-        send or receive messages, so this angle can not be tested. Therefore, all given
-        test scenarios will purge the room(as they only contain state)
+        send or receive messages, so this angle can not be tested. Therefore, whether
+        the room is purged only depends on who is in it.
         """
         # Set up some initial expectations for the test instance to assert at the end of
         # the test. Basically, if the room should be deleted then the list should have
