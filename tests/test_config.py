@@ -375,3 +375,14 @@ class ConfigParsingTestCase(TestCase):
         test_config.update({"limit_reactions": "hi mom!"})
         with pytest.raises(ConfigError):
             InviteChecker.parse_config(test_config)
+
+    @parameterized.expand(
+        [
+            ({"state_only_room_purge": {"enabled": "false"}},),
+            ({"block_invites_into_dms": "false"},),
+        ]
+    )
+    def test_quoted_false_raises(self, setting: dict[str, Any]) -> None:
+        """It would count as true"""
+        with pytest.raises(ConfigError, match="must be a boolean"):
+            InviteChecker.parse_config({**self.config, **setting})

@@ -423,6 +423,9 @@ class InviteChecker:
         enable_state_only_room_purge = state_only_room_purge_section.get(
             "enabled", True
         )
+        if not isinstance(enable_state_only_room_purge, bool):
+            msg = "`state_only_room_purge.enabled` must be a boolean"
+            raise ConfigError(msg)
         _config.state_only_room_purge_options.enabled = enable_state_only_room_purge
         _config.state_only_room_purge_options.grace_period_ms = Config.parse_duration(
             state_only_room_purge_section.get("grace_period", "14d")
@@ -448,6 +451,9 @@ class InviteChecker:
         _block_invites_into_dms = config.get(
             "block_invites_into_dms", _config.block_invites_into_dms
         )
+        if not isinstance(_block_invites_into_dms, bool):
+            msg = "`block_invites_into_dms` must be a boolean"
+            raise ConfigError(msg)
         _config.block_invites_into_dms = _block_invites_into_dms
 
         _limit_reactions = config.get("limit_reactions", _config.limit_reactions)
