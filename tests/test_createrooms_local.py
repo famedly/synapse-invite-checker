@@ -287,18 +287,14 @@ class LocalProModeCreateRoomTest(FederatingModuleApiTestCase):
         ), "Custom history visibility should be respected"
 
     def test_create_room_with_v2_room_type_rejected(self) -> None:
-        """
-        Test that rooms with type 'de.gematik.tim.roomtype.default.v2' are rejected
-        """
-        room_id = self.create_local_room(
-            self.pro_user_a,
-            is_public=False,
-            invitee_list=[self.pro_user_b],
-            override_content={"type": "de.gematik.tim.roomtype.default.v2"},
+        channel = self.make_request(
+            "POST",
+            "/createRoom",
+            {"creation_content": {"type": "de.gematik.tim.roomtype.default.v2"}},
+            access_token=self.access_token_a,
         )
-        assert (
-            room_id is None
-        ), "Room with de.gematik.tim.roomtype.default.v2 type should not be created"
+        assert channel.code == HTTPStatus.BAD_REQUEST, channel.result
+        assert "roomtype.default.v2" in channel.json_body["error"]
 
 
 @parameterized_class(
@@ -523,15 +519,11 @@ class LocalEpaModeCreateRoomTest(FederatingModuleApiTestCase):
         ), "Custom history visibility should be respected"
 
     def test_create_room_with_v2_room_type_rejected(self) -> None:
-        """
-        Test that rooms with type 'de.gematik.tim.roomtype.default.v2' are rejected
-        """
-        room_id = self.create_local_room(
-            self.epa_user_d,
-            is_public=False,
-            invitee_list=[self.epa_user_e],
-            override_content={"type": "de.gematik.tim.roomtype.default.v2"},
+        channel = self.make_request(
+            "POST",
+            "/createRoom",
+            {"creation_content": {"type": "de.gematik.tim.roomtype.default.v2"}},
+            access_token=self.access_token,
         )
-        assert (
-            room_id is None
-        ), "Room with de.gematik.tim.roomtype.default.v2 type should not be created"
+        assert channel.code == HTTPStatus.BAD_REQUEST, channel.result
+        assert "roomtype.default.v2" in channel.json_body["error"]

@@ -1001,10 +1001,7 @@ class InviteChecker:
                 can_federate,
             )
 
-        # A_28596: The TI-M specialist service MUST prevent the use of the room type
-        # `de.gematik.tim.roomtype.default.v2` on room creation (TIM 1.2)
-        room_type: str | None = request_content.get("type")
-        if room_type == "de.gematik.tim.roomtype.default.v2":
+        if creation_content.get("type") == "de.gematik.tim.roomtype.default.v2":
             raise SynapseError(
                 400,
                 "Room type 'de.gematik.tim.roomtype.default.v2' is not allowed",
