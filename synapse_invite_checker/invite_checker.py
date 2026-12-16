@@ -315,6 +315,9 @@ class InviteChecker:
         _config.federation_list_require_mtls = config.get(
             "federation_list_require_mtls", _config.federation_list_require_mtls
         )
+        _config.federation_list_token_path = config.get(
+            "federation_list_token_path", ""
+        )
         _config.gematik_ca_baseurl = config.get("gematik_ca_baseurl", "")
 
         if not _config.federation_list_url or not _config.gematik_ca_baseurl:
@@ -493,8 +496,16 @@ class InviteChecker:
             )
 
     async def _raw_federation_list_fetch(self) -> str:
+        headers = None
+        if self.config.federation_list_token_path:
+            # Read on every fetch: the token file is rotated underneath us. It is a
+            # small local file, so the blocking read is fine
+            with open(  # noqa: ASYNC230
+                self.config.federation_list_token_path, "rb"
+            ) as file:
+                headers = {b"Authorization": [b"Bearer " + file.read().strip()]}
         resp = await self.federation_list_client.get_raw(
-            self.config.federation_list_url
+            self.config.federation_list_url, headers=headers
         )
         return resp.decode()
 
