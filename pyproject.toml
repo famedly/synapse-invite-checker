@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
   "twisted",
-  "cryptography",
+  "cryptography>=43",
   "jwcrypto",
   "pyopenssl",
   # For the emoji reaction restrictions
