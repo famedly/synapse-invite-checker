@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Famedly GmbH
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Famedly's Synapse image with the invite checker from next, for the tim-* stacks.
+name: Image
+
+on:
+  push:
+    branches: ["next"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Log in to registry.famedly.net with the job's OIDC token
+        run: |
+          token=$(curl --silent --show-error --fail --get \
+            --data-urlencode "audience=https://registry.famedly.net" \
+            --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq --raw-output '.value')
+          echo "::add-mask::$token"
+          echo "$token" | docker login registry.famedly.net --username __jwt --password-stdin
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            registry.famedly.net/synapse-invite-checker/synapse:next
+            registry.famedly.net/synapse-invite-checker/synapse:next-${{ github.sha }}
