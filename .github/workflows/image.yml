@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
-# Famedly's Synapse image with the invite checker from next, for the tim-* stacks.
+# Famedly's Synapse image with the invite checker and Famedly Control's module
+# from next, for the platform's stacks.
 name: Image
 
 on:
