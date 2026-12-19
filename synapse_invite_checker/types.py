@@ -6,7 +6,14 @@ from enum import Enum, auto
 from functools import cached_property
 from typing import Any, Final
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+)
 from synapse.types import UserID
 
 
@@ -134,8 +141,13 @@ class FederationDomain(BaseModel):
     # does not use this data itself.
     timAnbieter: str | None = None
     isInsurance: bool
-    # ik gets marked as 'strict=False' as not all domains will have that data
-    ik: list[str] = Field(default_factory=list, strict=False)
+    # gematik's list names it `iks`; the VZD's /federation API still says `ik`.
+    # strict=False as not all domains will have that data.
+    ik: list[str] = Field(
+        default_factory=list,
+        strict=False,
+        validation_alias=AliasChoices("iks", "ik"),
+    )
 
 
 class FederationList(BaseModel):

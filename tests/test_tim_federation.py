@@ -253,7 +253,7 @@ class FederationListValidationTestCase(unittest.TestCase):
                 "domainList": [
                     {
                         "domain": "hs1",
-                        "ik": [
+                        "iks": [
                             "012345678"
                         ],
                         "isInsurance": false,
@@ -271,7 +271,7 @@ class FederationListValidationTestCase(unittest.TestCase):
             {
                 "domainList": [
                     {
-                        "ik": [
+                        "iks": [
                             "012345678"
                         ],
                         "isInsurance": false,
@@ -291,7 +291,7 @@ class FederationListValidationTestCase(unittest.TestCase):
                 "domainList": [
                     {
                         "domain": "hs1",
-                        "ik": [
+                        "iks": [
                             "012345678"
                         ],
                         "isInsurance": false,
@@ -310,7 +310,7 @@ class FederationListValidationTestCase(unittest.TestCase):
                 "domainList": [
                     {
                         "domain": "hs1",
-                        "ik": [
+                        "iks": [
                             "012345678"
                         ],
                         "isInsurance": false,
@@ -344,7 +344,7 @@ class FederationListValidationTestCase(unittest.TestCase):
                 "domainList": [
                     {
                         "domain": "hs1",
-                        "ik": [],
+                        "iks": [],
                         "isInsurance": false,
                         "telematikID": "fake_tid",
                         "timAnbieter": "placeholder"
@@ -361,7 +361,7 @@ class FederationListValidationTestCase(unittest.TestCase):
                 "domainList": [
                     {
                         "domain": "hs1",
-                        "ik": [
+                        "iks": [
                             "012345678"
                         ],
                         "telematikID": "fake_tid",
@@ -391,6 +391,69 @@ class FederationListValidationTestCase(unittest.TestCase):
             }
         """
         FederationList.model_validate_json(json_str)
+
+    def test_federation_list_iks_from_gematik(self) -> None:
+        """
+        Entries as in gematik's real list (api-vzd FHIR_VZD_HOWTO_Provider.adoc,
+        version 1650): `iks`, a null `timAnbieter`, an empty `iks`
+        """
+        json_str = """
+            {
+                "domainList": [
+                    {
+                        "domain": "arvato-rohdaten.ru.test",
+                        "telematikID": "3-SMCB-Testkarte-arvato-rohdatentest",
+                        "timAnbieter": null,
+                        "iks": ["109991908"],
+                        "isInsurance": true
+                    },
+                    {
+                        "domain": "epa-proxy.tim-pro.tim.fg1.ffm.osc.live",
+                        "telematikID": "10-SMC-B-Testkarte-883110000141899",
+                        "timAnbieter": "ORG-0012:BT-0158",
+                        "iks": ["104940000"],
+                        "isInsurance": true
+                    },
+                    {
+                        "domain": "one-bob.ujumbelabs.com",
+                        "telematikID": "1-SMC-B-Testkarte--883110000153155",
+                        "timAnbieter": "ORG-0058:BT-0158",
+                        "iks": [],
+                        "isInsurance": false,
+                        "unknownKey": "ignored"
+                    }
+                ],
+                "version": 1650
+            }
+        """
+        fed_list = FederationList.model_validate_json(json_str)
+        assert (
+            fed_list.get_domain_from_ik("104940000")
+            == "epa-proxy.tim-pro.tim.fg1.ffm.osc.live"
+        )
+        assert fed_list.get_domain_from_ik("109991908") == "arvato-rohdaten.ru.test"
+        assert fed_list.get_domain_from_ik("000000000") is None
+        assert fed_list.allowed("one-bob.ujumbelabs.com")
+
+    def test_federation_list_legacy_ik(self) -> None:
+        """
+        The VZD's /federation API still names the field `ik`
+        """
+        json_str = """
+            {
+                "domainList": [
+                    {
+                        "domain": "hs1",
+                        "ik": ["012345678"],
+                        "isInsurance": true,
+                        "telematikID": "fake_tid"
+                    }
+                ],
+                "version": 0
+            }
+        """
+        fed_list = FederationList.model_validate_json(json_str)
+        assert fed_list.get_domain_from_ik("012345678") == "hs1"
 
 
 def _mock_federation_list_http(test: FederatingModuleApiTestCase) -> AsyncMock:
